@@ -133,6 +133,9 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      // Serve the supplied standalone post-webinar offer page without
+      // inserting the site shell or global CSS overrides.
+      { source: '/webinar-offer', destination: '/webinar-offer.html' },
       // Serve the supplied standalone quiz without inserting the site shell
       // or depending on the LeadConnector preview URL.
       { source: '/free-french-pr-plan', destination: '/french-pr-plan.html' },
