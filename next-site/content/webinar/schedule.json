@@ -1,7 +1,7 @@
 {
   "startsAt": "2026-11-29T01:00:00.000Z",
-  "joinUrl": "",
-  "joinUrlFor": "",
+  "joinUrl": "https://learn.frenchifywithvyom.com/l/3f67c30cab",
+  "joinUrlFor": "2026-11-29T01:00:00.000Z",
   "autoRoll": true,
   "weekday": 6,
   "hour": 20,
@@ -14,5 +14,5 @@
     "joinUrl": "",
     "joinUrlFor": ""
   },
-  "updatedAt": "2026-11-23T10:37:43.887Z"
+  "updatedAt": "2026-11-28T19:15:30.000Z"
 }
