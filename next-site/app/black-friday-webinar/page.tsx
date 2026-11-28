@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 };
 
-export const revalidate = 600;
+export const revalidate = 120;
 
 export default function BlackFridayWebinarPage() {
   if (!isBlackFridayOn()) redirect('/sunday-webinar/');

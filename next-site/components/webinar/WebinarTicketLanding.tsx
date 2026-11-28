@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { Sora } from 'next/font/google';
 import ForwardTracking from '@/components/webinar/ForwardTracking';
 import WebinarPixel from '@/components/webinar/WebinarPixel';
-import { BfCountdownDigits, BfStartsIn } from '@/components/webinar/black-friday/BfCountdown';
+import { BfCountdownDigits, BfLiveRedirect, BfStartsIn } from '@/components/webinar/black-friday/BfCountdown';
 import BfTicketTilt from '@/components/webinar/black-friday/BfTicketTilt';
 import { BfPlaylist, BfVsl } from '@/components/webinar/black-friday/BfVideos';
 import { getWallResults } from '@/lib/wall-results';
@@ -254,6 +254,9 @@ export default function WebinarTicketLanding({
   // The server's clock at render time: both live clocks start from it so the
   // first client render matches this HTML.
   const renderedAt = Date.now();
+  // Auto-redirect + live join fallback only run on the active Black Friday
+  // page, never on the evergreen /sunday-webinar/ page.
+  const liveJoinUrl = blackFriday ? webinar.joinUrl : '';
 
   return (
     <div className={`bfp ${sora.variable}`}>
@@ -273,6 +276,15 @@ export default function WebinarTicketLanding({
         </header>
 
         <main>
+          {liveJoinUrl && (
+            <BfLiveRedirect
+              targetIso={webinar.startsAt}
+              renderedAt={renderedAt}
+              joinUrl={liveJoinUrl}
+              redirectOnExpiry
+            />
+          )}
+
           {/* Hero */}
           <section className="hero-sec" aria-labelledby="hero-title">
             <div className="wrap">
@@ -780,7 +792,11 @@ export default function WebinarTicketLanding({
                   </p>
                 </div>
                 <div className="cd-col">
-                  <BfCountdownDigits targetIso={webinar.startsAt} renderedAt={renderedAt} />
+                  <BfCountdownDigits
+                    targetIso={webinar.startsAt}
+                    renderedAt={renderedAt}
+                    joinUrl={liveJoinUrl || undefined}
+                  />
                   <p className="cd-when">
                     {mtl.long} {mtl.year}, {mtl.time} {mtl.zone}{' '}
                     <span>
