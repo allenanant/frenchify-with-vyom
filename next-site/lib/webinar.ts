@@ -106,8 +106,12 @@ const DEFAULTS: WebinarSchedule = {
   updatedAt: '',
 };
 
-/** How long a session counts as "current" after it starts. */
-const SESSION_MS = 90 * 60_000;
+/**
+ * How long a session counts as "current" after it starts. 105 minutes: the
+ * recorded workshop runs 98 minutes, and the waiting room must keep sending
+ * late arrivals to the repeat for its whole length.
+ */
+const SESSION_MS = 105 * 60_000;
 
 /* ------------------------------------------------------------------ */
 /* Time zone maths. Intl is the only thing here that knows about DST,  */
