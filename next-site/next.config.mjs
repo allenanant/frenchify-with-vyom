@@ -52,6 +52,8 @@ const nextConfig = {
       // The GHL registration form's post-submit redirect points here — with
       // GHL's "-page" suffix. Without this line every registrant lands on a 404.
       { source: '/thank-you-for-registeration-page', destination: '/thank-you-for-registeration', permanent: true },
+      // Same GHL "-page" suffix on the waiting room link.
+      { source: '/waiting-room-page', destination: '/waiting-room', permanent: true },
       { source: '/register-webinar', destination: '/webinar-form', permanent: true },
       { source: '/webinar-thank-you', destination: '/thank-you-for-registeration', permanent: true },
       { source: '/webinar-thankyou', destination: '/thank-you-for-registeration', permanent: true },
