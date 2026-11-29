@@ -6,13 +6,14 @@
  * can play, pause, seek and watch it again.
  *
  * The video is not in this repo. It was cut into HLS (720p + 480p, 4 second
- * pieces) on Allen's PC and is served as static files by Caddy on the VPS
- * (/etc/caddy/frenchify-replay.caddy). There is no MP4 to save and no download
- * button. No web video can be made fully download-proof; this only removes
- * the easy ways.
+ * pieces) on Allen's PC, and every piece is AES-128 encrypted. Caddy on the VPS
+ * serves the pieces (/etc/caddy/frenchify-replay.caddy). A small service on
+ * the VPS (/opt/frenchify-replay-key) gives this site a ticket that lasts four
+ * hours, and only a valid ticket gets the playlists and the key. There is no
+ * MP4 to save and no download button. No web video can be made fully
+ * download-proof, and screen recording always works; this removes the easy ways.
  *
- * The playlist URL lives in content/webinar/replay.json, so a new recording is
- * a one-line change.
+ * The ticket URL lives in content/webinar/replay.json.
  */
 
 import type { Metadata } from 'next';
@@ -29,12 +30,12 @@ export const metadata: Metadata = {
 const OFFER_URL = '/webinar-offer/';
 
 export default function WebinarRepeatPage() {
-  const src = (replay.hlsUrl || '').trim();
+  const ticketUrl = (replay.ticketUrl || '').trim();
 
   return (
     <FunnelShell maxWidth="max-w-[980px]">
       {/* Opens the TLS connection to the video host while the page renders. */}
-      {src ? <link rel="preconnect" href={new URL(src).origin} crossOrigin="anonymous" /> : null}
+      {ticketUrl ? <link rel="preconnect" href={new URL(ticketUrl).origin} crossOrigin="anonymous" /> : null}
 
       <h1 className="font-display text-[26px] font-extrabold leading-[1.1] tracking-[-0.015em] text-fnl-ink sm:text-[34px]">
         Welcome to the workshop
@@ -44,8 +45,8 @@ export default function WebinarRepeatPage() {
       </p>
 
       <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-[14px] border border-fnl-line bg-fnl-ink-bg">
-        {src ? (
-          <HlsPlayer src={src} poster={replay.posterUrl || undefined} title={replay.title} />
+        {ticketUrl ? (
+          <HlsPlayer ticketUrl={ticketUrl} poster={replay.posterUrl || undefined} title={replay.title} />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center p-6">
             <p className="text-[16px] font-semibold leading-[1.5] text-white">

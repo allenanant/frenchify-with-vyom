@@ -18,24 +18,45 @@
 import { useEffect, useRef, useState } from 'react';
 
 type Props = {
-  src: string;
+  /**
+   * Ticket endpoint on the VPS. It answers only this site, and returns a
+   * playlist URL that works for a few hours. The segments are AES-128
+   * encrypted, and the key is served only with a valid ticket.
+   */
+  ticketUrl: string;
   poster?: string;
   title: string;
 };
 
-export default function HlsPlayer({ src, poster, title }: Props) {
+async function fetchSrc(ticketUrl: string): Promise<string> {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      const res = await fetch(ticketUrl, { cache: 'no-store', credentials: 'omit' });
+      if (res.ok) {
+        const data = (await res.json()) as { src?: string };
+        if (data.src) return data.src;
+      }
+    } catch {
+      // Network blip: try again below.
+    }
+    await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+  }
+  throw new Error('ticket');
+}
+
+export default function HlsPlayer({ ticketUrl, poster, title }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !src) return;
+    if (!video || !ticketUrl) return;
 
     let destroyed = false;
     let hls: import('hls.js').default | null = null;
 
     (async () => {
-      const { default: Hls } = await import('hls.js');
+      const [{ default: Hls }, src] = await Promise.all([import('hls.js'), fetchSrc(ticketUrl)]);
       if (destroyed) return;
 
       if (Hls.isSupported()) {
@@ -79,7 +100,7 @@ export default function HlsPlayer({ src, poster, title }: Props) {
       destroyed = true;
       hls?.destroy();
     };
-  }, [src]);
+  }, [ticketUrl]);
 
   return (
     <div
