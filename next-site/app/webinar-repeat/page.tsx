@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
-const OFFER_URL = '/webinar-offer/';
+const OFFER_URL = 'https://sites.leadconnectorhq.com/preview/8wfOQcnyo0JKeYOR6L9c?notrack=true';
 
 export default function WebinarRepeatPage() {
   const ticketUrl = (replay.ticketUrl || '').trim();
