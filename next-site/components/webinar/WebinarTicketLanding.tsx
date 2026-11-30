@@ -365,7 +365,7 @@ export default function WebinarTicketLanding({
                   </div>
                   <span className="g-proof-link">View all results <Icon id="arrow-thin" size={16} /></span>
                 </Link>
-                <div className="g-host">
+                <article className="g-host" aria-labelledby="workshop-host-title">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     className="g-photo"
@@ -376,15 +376,20 @@ export default function WebinarTicketLanding({
                     loading="lazy"
                     decoding="async"
                   />
-                  <p className="g-host-label">Your host · Vyom Sharma</p>
-                  <blockquote className="g-quote">
-                    <p>
-                      &quot;In just 8 months, I went from zero to CLB 7 and added 62 points to my CRS
-                      score.&quot;
-                    </p>
-                  </blockquote>
-                  <p className="g-sub">PR invitation in November 2022</p>
-                </div>
+                  <div className="g-host-intro">
+                    <p className="g-host-label">Your host · Vyom Sharma</p>
+                    <h2 className="g-host-title" id="workshop-host-title">A pioneer in French for Canadian PR</h2>
+                  </div>
+                  <p className="g-host-bio">
+                    After passing the TEF in 2022, Vyom built Frenchify to give learners a clear path from their
+                    first French lesson to exam day.
+                  </p>
+                  <ul className="g-host-stats" aria-label="Frenchify at a glance">
+                    <li><strong>10+</strong> <span>Instructors</span></li>
+                    <li><strong>{VERIFIED_RESULTS}</strong> <span>Students passed TEF or TCF</span></li>
+                    <li><strong>4+ years</strong> <span>Teaching experience</span></li>
+                  </ul>
+                </article>
               </div>
 
               <div className="g-offer">

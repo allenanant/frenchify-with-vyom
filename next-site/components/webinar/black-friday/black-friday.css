@@ -121,11 +121,15 @@
 .bfp .g-fan img:nth-child(2){left:23%;top:4px;rotate:-2deg}
 .bfp .g-fan img:nth-child(3){left:46%;top:8px;rotate:3deg}
 .bfp .g-fan img:nth-child(4){left:69%;top:14px;rotate:7deg}
-.bfp .g-host{min-height:240px;display:grid;grid-template-columns:160px minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;grid-template-areas:"photo ." "photo label" "photo quote" "photo sub" "photo .";column-gap:26px;align-items:start;padding:24px 32px 24px 24px;background:#1C170F;border:1px solid rgba(217,178,84,.14);border-radius:36px}
+.bfp .g-host{min-height:240px;display:grid;grid-template-columns:160px minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"photo intro" "photo bio" "stats stats";gap:12px 24px;align-items:start;padding:24px;background:#1C170F;border:1px solid rgba(217,178,84,.14);border-radius:36px}
 .bfp .g-photo{grid-area:photo;align-self:center;width:160px;height:182px;object-fit:cover;object-position:50% 20%;border-radius:20px}
-.bfp .g-host-label{grid-area:label;font:600 12px/16px var(--inter);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-60)}
-.bfp .g-quote{grid-area:quote;margin-top:10px;font:500 22px/30px var(--sora);letter-spacing:-.02em;color:var(--ink)}
-.bfp .g-sub{grid-area:sub;margin-top:10px;font:400 14px/18px var(--inter);color:var(--ink-60)}
+.bfp .g-host-intro{grid-area:intro}
+.bfp .g-host-label{font:600 12px/16px var(--inter);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-72)}
+.bfp .g-host-title{margin-top:8px;font:600 clamp(21px,2.05vw,30px)/1.16 var(--sora);letter-spacing:-.035em;color:var(--ink);text-wrap:balance}
+.bfp .g-host-bio{grid-area:bio;font:400 15px/1.5 var(--inter);color:var(--ink-76)}
+.bfp .g-host-stats{grid-area:stats;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.bfp .g-host-stats strong{display:block;color:var(--gold-soft);font:600 clamp(17px,2vw,24px)/1.15 var(--sora);letter-spacing:-.025em}
+.bfp .g-host-stats span{display:block;margin-top:4px;font:500 13px/1.35 var(--inter);color:var(--ink-76)}
 .bfp .g-offer{margin-top:16px;padding:10px 4px 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
 .bfp .g-offer-title{font:600 17px/22px var(--sora);color:var(--gold)}
 .bfp .g-steps{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
@@ -288,12 +292,10 @@
 .bfp .footer a{display:inline-flex;align-items:center;min-height:44px;margin-block:-12px;font:500 14px/20px var(--inter);color:var(--ink-72);text-decoration:none;transition:color .16s ease-out}
 .bfp .footer a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:1299px){.bfp .g-host{grid-template-columns:132px minmax(0,1fr);column-gap:22px}
-.bfp .g-photo{width:132px;height:160px}
-.bfp .g-quote{font-size:20px;line-height:28px}}
+.bfp .g-photo{width:132px;height:160px}}
 @media (max-width:1179px){.bfp .g-grid{grid-template-columns:minmax(0,1fr)}
 .bfp .g-host{grid-template-columns:160px minmax(0,1fr);column-gap:26px}
 .bfp .g-photo{width:160px;height:182px}
-.bfp .g-quote{font-size:22px;line-height:30px}
 .bfp .hero{flex-direction:column;align-items:stretch;gap:24px;padding-top:56px}
 .bfp .hero-copy{flex:none}
 .bfp .bf-word{font-size:clamp(56px,15.4vw,100px)}
@@ -392,11 +394,12 @@
 .bfp .g-num{font-size:40px;line-height:44px}
 .bfp .g-fan{height:108px}
 .bfp .g-fan img{border-width:2px;border-radius:10px}
-.bfp .g-host{grid-template-columns:84px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr auto;grid-template-areas:"photo ." "photo label" "photo sub" "photo ." "quote quote";column-gap:16px;padding:20px;border-radius:28px}
+.bfp .g-host{grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"photo intro" "bio bio" "stats stats";column-gap:16px;padding:20px;border-radius:28px}
 .bfp .g-photo{width:84px;height:96px;border-radius:16px}
 .bfp .g-host-label{letter-spacing:.08em}
-.bfp .g-quote{margin-top:18px;font-size:19px;line-height:27px}
-.bfp .g-sub{margin-top:6px}
+.bfp .g-host-intro{align-self:center}
+.bfp .g-host-stats{gap:8px}
+.bfp .g-host-stats span{font-size:12px}
 .bfp .g-offer{flex-direction:column;align-items:flex-start;gap:10px;margin-top:24px;padding:0}
 .bfp .g-steps{flex-direction:column;align-items:flex-start;gap:6px}
 .bfp .g-steps li+li{flex-direction:column;align-items:flex-start;gap:6px}
