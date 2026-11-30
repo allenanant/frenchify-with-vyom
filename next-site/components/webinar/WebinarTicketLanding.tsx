@@ -1,4 +1,6 @@
 import type { CSSProperties } from 'react';
+import Image from 'next/image';
+import Script from 'next/script';
 import { Sora } from 'next/font/google';
 import ForwardTracking from '@/components/webinar/ForwardTracking';
 import WebinarPixel from '@/components/webinar/WebinarPixel';
@@ -260,8 +262,9 @@ export default function WebinarTicketLanding({
   const liveJoinUrl = blackFriday ? webinar.joinUrl : '';
 
   return (
-    <div className={`bfp ${blackFriday ? '' : 'winter-workshop'} ${sora.variable}`}>
+    <div className={`bfp ${blackFriday ? '' : 'winter-workshop'} ${sora.variable}`} data-winter-cursor={blackFriday ? undefined : ''}>
       <IconSprite />
+      {!blackFriday && <Script src="/winter/cursor-trail.js" strategy="afterInteractive" />}
 
       <div className="page">
         <header className="wrap topbar">
@@ -291,6 +294,9 @@ export default function WebinarTicketLanding({
             <div className="wrap">
               <div className="hero">
                 <div className="hero-copy">
+                  {!blackFriday && (
+                    <Image className="workshop-santa" src="/winter/santa-and-reindeer.svg" alt="" width={400} height={138} unoptimized loading="eager" />
+                  )}
                   <p className="eyebrow">{blackFriday ? 'Free live workshop · Limited seats' : 'The winter workshop series'}</p>
                   {blackFriday && (
                     <p className="bf-word">

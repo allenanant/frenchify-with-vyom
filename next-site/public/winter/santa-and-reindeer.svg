@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 138" fill="none">
+  <defs>
+    <linearGradient id="velvet" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#c95260"/><stop offset="1" stop-color="#873447"/>
+    </linearGradient>
+    <path id="spark" d="M0-6 1.25-1.25 6 0 1.25 1.25 0 6-1.25 1.25-6 0-1.25-1.25Z" fill="#f1d5a0"/>
+  </defs>
+  <!-- Snow and stars -->
+  <g fill="#f5e9cf" opacity=".66"><circle cx="50" cy="60" r="1.4"/><circle cx="219" cy="21" r="1.7"/><circle cx="374" cy="87" r="1.4"/><circle cx="189" cy="115" r="1"/><circle cx="22" cy="87" r="1"/><circle cx="324" cy="12" r="1.2"/></g>
+  <use href="#spark" x="41" y="27"/><use href="#spark" transform="translate(155 11) scale(.72)"/><use href="#spark" transform="translate(235 51) scale(.75)"/><use href="#spark" x="371" y="29"/>
+  <path d="M8 126c56-12 113-10 161-3 44 7 83 6 105 1m33 0c27-5 61-5 86 0" stroke="#ddcfab" stroke-opacity=".38" stroke-width="1.25" stroke-linecap="round"/>
+  <!-- A snowy sleigh with Santa in his red coat -->
+  <path d="M52 81c-1-14 6-28 17-24l7-11c6-1 11 1 13 7l-6 10c7 6 10 13 10 21Z" fill="#708d76" stroke="#c9c89d" stroke-width="1.4"/>
+  <path d="M70 59l15 5" stroke="#e8cc9b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M87 85c-1-18 7-32 21-35 7-2 17 1 22 7l13 11 20-7 4 8-23 12c-4 2-8 1-11-1l-9-6-1 14Z" fill="url(#velvet)" stroke="#f0c69b" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M96 80c8 3 18 4 28 1" stroke="#342d32" stroke-width="6"/>
+  <path d="M106 79h9v6h-9Z" stroke="#ecc484" stroke-width="1.5"/>
+  <path d="M157 63l8-3 3 8-8 3Z" fill="#fff5df"/>
+  <path d="M167 60c3-4 8-4 11-1s2 6-2 8l-8 1Z" fill="#934556"/>
+  <circle cx="118" cy="41" r="13" fill="#efbd97"/>
+  <path d="M124 37c4-2 9 0 10 3 0 2-3 4-6 3" fill="#efbd97"/>
+  <circle cx="124" cy="38" r="1.35" fill="#3e2e32"/>
+  <path d="M105 38c2 5 5 7 9 7 4-3 8-3 11-1l7 1c1 10-10 18-18 17l-6 2 2-6c-5-3-7-12-5-20Z" fill="#fff7e8"/>
+  <path d="M119 49q4 2 8-1" stroke="#c5a993" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M102 34c0-10 7-16 13-18 8-3 13-1 16 4l-8 2 6 11Z" fill="url(#velvet)" stroke="#f0c69b" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M102 35q12-4 27-2" stroke="#fff7e8" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="133" cy="20" r="4.5" fill="#fff7e8"/>
+  <path d="M174 64c46 14 84 15 132-14" stroke="#efc992" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M69 92h90l-14 15H80Z" fill="#a44554"/>
+  <path d="M40 73c12-2 16 3 20 11 4 6 9 7 17 7h60c11 0 21-6 26-14-2 18-14 25-30 25H75c-18 0-25-12-29-21-3-5-6-7-10-4" fill="url(#velvet)" stroke="#eed2a3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 110c4 6 10 9 19 9h75c14 0 22-5 23-12 1-4-3-6-6-3m-82-2 5 17m48-17-5 17" stroke="#f0d5a2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Leaping reindeer with antlers and a cranberry nose -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="m264 79-17 14-14 4m53-9 14 13 12 1m-56-17-5 19-15 12m61-34 17 5 14 15" stroke="#9a6a50" stroke-width="6"/>
+    <path d="m265 80-15 15-15 4m53-10 14 13 10 1m-55-15-5 17-15 12m60-34 19 5 13 15" stroke="#d3a67d" stroke-width="3.4"/>
+    <path d="m234 98-5 1m82 4 6 0m-80 13-4 3m94-17 5 4" stroke="#f4dcbb" stroke-width="3.7"/>
+    <path d="M249 72c-9 1-13-3-18-8 0 8 5 14 12 16m55-16c5-7 9-17 13-26 3-8 10-13 19-9l13 8c4 3 4 7 0 9l-13 2-7-1-8 25c-2 14-16 22-35 22-16 0-31-4-37-11-4-5-1-12 5-15 10-6 23-1 37 0 5 0 9-1 13-4Z" fill="#bd865c" stroke="#f3cca2" stroke-width="1.7"/>
+    <path d="M309 60c4-7 8-13 14-16l7 3-8 15c-5 13-8 20-18 25l-14 4c10-5 15-13 19-31Z" fill="#efd3ab"/>
+    <path d="M316 33q-11-2-9-10c7 0 11 2 13 7" fill="#c48b66" stroke="#f1cda3" stroke-width="1.4"/>
+    <path d="M321 28c-3-9 1-15 6-19m-7 13-7-6m14 11c2-7 7-12 12-14m-8 8 2-8m-20 3-2-6m15 2V6" stroke="#f2d9ae" stroke-width="2.1"/>
+    <circle cx="330" cy="35" r="1.65" fill="#49312f"/>
+    <circle cx="346" cy="42" r="3.8" fill="#dc6a73" stroke="#f5c9aa" stroke-width="1.25"/>
+    <path d="M305 52q6 8 13 8" stroke="#983d4d" stroke-width="4.5"/>
+    <circle cx="316" cy="62" r="2.8" fill="#f0ca82"/>
+    <path d="M262 74q12 5 25 3" stroke="#ebc19a" stroke-width="1.3" opacity=".8"/>
+  </g>
+</svg>

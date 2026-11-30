@@ -24,7 +24,7 @@ export default function HomeV2Page() {
   return (
     <>
       <BodyClass className="has-notice-bars is-home-v2" />
-      <NoticeBars blackFriday />
+      <NoticeBars blackFriday winter />
       <HomeV2Hero />
       <HomeV2PlanFinder />
       <HomeV2Stats />

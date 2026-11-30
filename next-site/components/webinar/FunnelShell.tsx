@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Script from 'next/script';
 import FunnelFooter from '@/components/webinar/FunnelFooter';
 import WebinarPixel from '@/components/webinar/WebinarPixel';
 import { Label } from '@/components/webinar/ui';
@@ -38,20 +39,26 @@ export default function FunnelShell({
   winter?: boolean;
 }) {
   return (
-    <div className={`flex min-h-screen flex-col ${winter ? "bg-[#e8efea] bg-[url('/winter/pine-and-baubles.svg')] bg-[length:clamp(8rem,20vw,20rem)_auto] bg-right-top bg-no-repeat" : 'bg-fnl-surface-alt'}`}>
+    <div className={`flex min-h-screen flex-col ${winter ? "bg-[#e8efea] bg-[url('/winter/pine-and-baubles.svg')] bg-[length:clamp(8rem,20vw,20rem)_auto] bg-right-top bg-no-repeat" : 'bg-fnl-surface-alt'}`} data-winter-cursor={winter ? '' : undefined}>
       <WebinarPixel />
+      {winter && <Script src="/winter/cursor-trail.js" strategy="afterInteractive" />}
       <main className="flex flex-grow items-center justify-center px-5 py-10 sm:py-14">
         <div
           className={`w-full ${maxWidth} rounded-[14px] border border-fnl-line bg-fnl-surface p-7 text-center sm:p-11`}
         >
-          <Image
-            src={LOGO}
-            alt="Frenchify with Vyom"
-            width={132}
-            height={38}
-            className="mx-auto mb-6 h-[38px] w-auto"
-            priority
-          />
+          <div className={winter ? 'mb-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-3' : 'mb-6'}>
+            <Image
+              src={LOGO}
+              alt="Frenchify with Vyom"
+              width={132}
+              height={38}
+              className={winter ? 'h-[38px] w-auto' : 'mx-auto h-[38px] w-auto'}
+              priority
+            />
+            {winter && (
+              <Image src="/winter/santa-and-reindeer.svg" alt="" width={400} height={138} unoptimized loading="eager" className="h-auto w-[122px] rounded-lg bg-[#153f35] px-2 py-1" />
+            )}
+          </div>
           {children}
         </div>
       </main>
