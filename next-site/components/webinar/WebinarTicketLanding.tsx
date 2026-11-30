@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import Script from 'next/script';
 import { Sora } from 'next/font/google';
 import ForwardTracking from '@/components/webinar/ForwardTracking';
@@ -9,6 +10,7 @@ import BfTicketTilt from '@/components/webinar/black-friday/BfTicketTilt';
 import { BfPlaylist, BfVsl } from '@/components/webinar/black-friday/BfVideos';
 import { getWallResults } from '@/lib/wall-results';
 import { WEBINAR_TZ, type Webinar } from '@/lib/webinar';
+import { getWorkshopTimes } from '@/lib/webinar-times';
 import './black-friday/black-friday.css';
 import './winter.css';
 
@@ -47,7 +49,8 @@ const sora = Sora({
 const PLAYLIST_ID = 'PLIX434KgUuaHsNre2lGTCXOTsROKjy6Z3';
 const PLAYLIST_POSTER_VIDEO = '5PnAcrE9V9Y';
 const FORM = '/webinar-form/';
-const INDIA_TZ = 'Asia/Kolkata';
+const RESULTS = '/results-page/';
+const VERIFIED_RESULTS = '200+';
 
 const LEGAL = [
   { href: '/privacy-policy/', label: 'Privacy Policy' },
@@ -89,45 +92,6 @@ const includes = [
   { title: 'Exclusive Discount Codes', copy: 'Up to $100 CAD off programs' },
 ];
 
-/* ------------------------------------------------------------------ */
-/* Dates. Everything on the page comes from the one webinar schedule,  */
-/* shown in Eastern time (EST, Toronto) with the India time next to it. */
-/* ------------------------------------------------------------------ */
-
-function when(ms: number, timeZone: string) {
-  const p: Record<string, string> = {};
-  for (const part of new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-    timeZoneName: 'short',
-  }).formatToParts(new Date(ms))) {
-    p[part.type] = part.value;
-  }
-  const period = (p.dayPeriod || '').toUpperCase();
-  return {
-    /** "Sat 28 Nov" */
-    short: `${p.weekday.slice(0, 3)} ${p.day} ${p.month.slice(0, 3)}`,
-    /** "28 November" */
-    dayMonth: `${p.day} ${p.month}`,
-    /** "Saturday 28 November" */
-    long: `${p.weekday} ${p.day} ${p.month}`,
-    year: p.year,
-    /** "8:00 PM" */
-    time: `${p.hour}:${p.minute} ${period}`,
-    /** "8 PM" when on the hour, else "8:30 PM" */
-    timeShort: p.minute === '00' ? `${p.hour} ${period}` : `${p.hour}:${p.minute} ${period}`,
-    /** "EST" in winter, "EDT" in summer (Allen, 25 Nov 2026: write EST, Toronto time) */
-    zone: p.timeZoneName,
-  };
-}
-
-/* ------------------------------------------------------------------ */
 
 function Icon({ id, size }: { id: string; size: number }) {
   return (
@@ -251,8 +215,8 @@ export default function WebinarTicketLanding({
   const results = [...clb7, ...clb5];
   const fan = results.slice(0, 4);
 
-  const mtl = when(webinar.startsAtMs, WEBINAR_TZ);
-  const ind = when(webinar.startsAtMs, INDIA_TZ);
+  const schedule = getWorkshopTimes(webinar.startsAtMs, WEBINAR_TZ);
+  const [, mtl] = schedule;
   const dateLine = `${mtl.short} · ${mtl.time} ${mtl.zone} · Online`;
   // The server's clock at render time: both live clocks start from it so the
   // first client render matches this HTML.
@@ -268,14 +232,16 @@ export default function WebinarTicketLanding({
 
       <div className="page">
         <header className="wrap topbar">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/black-friday/logo-light.webp"
-            width={540}
-            height={151}
-            alt="Frenchify with Vyom Inc."
-            decoding="async"
-          />
+          <Link href="/" aria-label="Frenchify with Vyom Inc. homepage">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/black-friday/logo-light.webp"
+              width={540}
+              height={151}
+              alt="Frenchify with Vyom Inc."
+              decoding="async"
+            />
+          </Link>
           <p>{dateLine}</p>
         </header>
 
@@ -353,12 +319,13 @@ export default function WebinarTicketLanding({
                         <s>$19 CAD</s>
                         <p className="t-free">FREE</p>
                       </div>
-                      <div className="t-india">
-                        <span className="t-label">In India</span>
-                        <span className="t-val">
-                          {ind.short}, {ind.time}
-                        </span>
-                      </div>
+                      <ul className="t-zones" aria-label="Workshop times by time zone">
+                        {schedule.map(({ zone, short, time }) => (
+                          <li key={zone}>
+                            <time className="t-val" dateTime={webinar.startsAt}>{short}, {time} {zone}</time>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   </article>
                 </div>
@@ -376,16 +343,18 @@ export default function WebinarTicketLanding({
                 <span className="seg g-start">
                   <BfStartsIn targetIso={webinar.startsAt} renderedAt={renderedAt} />
                 </span>
-                {' '}· <span className="seg">{mtl.short}, {mtl.time} {mtl.zone}</span>
-                {' '}· <span className="seg">{ind.short}, {ind.time} in India</span>
+                {schedule.map(({ zone, short, time }) => (
+                  <span className="seg" key={zone}>
+                    {' '}<span aria-hidden="true">·</span>{' '}
+                    <time dateTime={webinar.startsAt}>{short}, {time} {zone}</time>
+                  </span>
+                ))}
               </p>
 
               <div className="g-grid">
-                <div className="g-proof">
+                <Link href={RESULTS} className="g-proof" aria-label={`View all Frenchify results (${VERIFIED_RESULTS} verified TEF/TCF results)`}>
                   <div className="g-proof-top">
-                    <p className="g-num">
-                      <span className="g-num-txt">150+</span>
-                    </p>
+                    <p className="g-num">{VERIFIED_RESULTS}</p>
                     <p className="g-label">Verified TEF/TCF results</p>
                   </div>
                   <div className="g-fan" aria-hidden="true">
@@ -394,7 +363,8 @@ export default function WebinarTicketLanding({
                       <img key={src} src={src} width={940} height={788} alt="" loading="lazy" decoding="async" />
                     ))}
                   </div>
-                </div>
+                  <span className="g-proof-link">View all results <Icon id="arrow-thin" size={16} /></span>
+                </Link>
                 <div className="g-host">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -541,7 +511,7 @@ export default function WebinarTicketLanding({
               </div>
               <p className="pill">
                 <Icon id="check-circle" size={22} />
-                150+ Verified results
+                {VERIFIED_RESULTS} Verified results
               </p>
             </div>
             {/* The results slide right to left in a loop (Allen, 25 Nov 2026).
@@ -805,10 +775,9 @@ export default function WebinarTicketLanding({
                     joinUrl={liveJoinUrl || undefined}
                   />
                   <p className="cd-when">
-                    {mtl.long} {mtl.year}, {mtl.time} {mtl.zone}{' '}
-                    <span>
-                      {ind.long}, {ind.time} in India
-                    </span>
+                    {schedule.map(({ zone, short, time, year }) => (
+                      <time key={zone} dateTime={webinar.startsAt}>{short} {year}, {time} {zone}</time>
+                    ))}
                   </p>
                   <div className="cd-cta">
                     <Cta>Claim My Spot Before It’s Full</Cta>
