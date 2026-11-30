@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frenchify Black Friday Offers</title>
+<title>Your French PR Plan · Frenchify Winter Edition</title>
+<meta name="description" content="Take the free Frenchify quiz to find your French study path for Canadian PR, then join our live winter workshop with Vyom.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +54,6 @@ body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Arial,sans-serif;color
 .next{font:800 17px 'Poppins','Inter',sans-serif;border:0;border-radius:14px;padding:15px 30px;cursor:pointer;color:#15110A;background:linear-gradient(180deg,#FFE680,#FFC62E 58%,#EBA114);transition:transform .15s,opacity .15s}
 .next:hover:not(:disabled){transform:translateY(-2px)}
 .next:disabled{opacity:.4;cursor:not-allowed}
-.fx .next,.fx .back{cursor:none!important}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px clamp(18px,4.5cqw,28px);margin-top:16px}
 .pr{display:grid;grid-template-columns:130px 1fr;gap:4px 16px;padding:14px 0;border-top:1px solid var(--line)}
 .pr:first-child{border-top:0}
@@ -104,14 +104,6 @@ ol.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;
 .foot{margin-top:30px;text-align:center;color:var(--mut);font-size:14px}
 .foot a{color:var(--brown);font-weight:600}
 .bar{height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:30px auto 0;max-width:220px}
-/* cursor (laptop/mouse only) */
-.fx,.fx .opt,.fx .btn,.fx summary,.fx .chg,.fx a{cursor:none!important}
-#trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998}
-#cdot,#cring{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;opacity:0;transition:opacity .2s}
-#cdot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:#E8A317;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 10px 2px rgba(232,163,23,.45)}
-#cring{width:32px;height:32px;margin:-16px 0 0 -16px;border:1.5px solid rgba(201,138,18,.85);transition:opacity .2s,width .18s,height .18s,margin .18s,background .18s}
-#cring.hot{width:50px;height:50px;margin:-25px 0 0 -25px;background:rgba(232,163,23,.14)}
-.fx #cdot,.fx #cring{opacity:1}
 @media (prefers-reduced-motion:reduce){#trail{display:none}.deal{animation:none}.opt:hover,.btn:hover{transform:none}}
 /* lead gate */
 .fld{margin-top:16px}
@@ -122,14 +114,12 @@ ol.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;
 .err{color:#A32A1E;font-size:15px;font-weight:600;margin-top:10px;min-height:0}
 .consent{color:var(--mut);font-size:14px;margin-top:14px}
 .consent a{color:var(--brown);font-weight:600}
-.fx input{cursor:none!important}
 /* payment */
 .pay{margin-top:20px;padding:16px 18px;border-radius:18px;background:#FFF6DA;border:1px solid #F0D58A}
 .pay small{display:block;font-weight:700;font-size:12px;letter-spacing:.18em;color:var(--brown)}
 .payrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:6px}
 .payrow strong{font-weight:800;font-size:clamp(18px,4.4cqw,23px);letter-spacing:-.01em;word-break:break-all;user-select:all}
 .copy{font:700 15px 'Inter',sans-serif;border:0;border-radius:10px;padding:9px 16px;background:#0B0B0C;color:var(--gold2);cursor:pointer}
-.fx .copy{cursor:none!important}
 .pay p{color:#4A3A10;font-size:15px;margin-top:8px}
 
 .qlab{font-weight:700;font-size:16px;line-height:1.4;margin-bottom:8px}
@@ -234,7 +224,6 @@ ol.steps li:before{background:linear-gradient(145deg,#FFE680,#E39B0C);color:#3B2
 .btn.alt{background:#fff;color:var(--brown);border:1.5px solid var(--gold)}
 .app{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:14px;border:1.5px solid var(--gold);background:#fff;color:var(--brown);font-weight:800;font-size:15px;text-decoration:none}
 .app:hover{background:#FFF6D6}
-.fx .nx,.fx .app{cursor:none!important}
 @container pg (max-width:520px){
  .slide{padding:16px;margin-top:10px;border-radius:18px}
  .slide.first{margin-top:4px}
@@ -269,18 +258,17 @@ ol.steps li:before{background:linear-gradient(145deg,#FFE680,#E39B0C);color:#3B2
 }
 
 .hero{position:relative}
-.tag{position:absolute;top:14px;right:16px;padding:7px 14px;border-radius:999px;font-weight:800;font-size:12px;letter-spacing:.14em;color:#3B2A06;background:linear-gradient(180deg,#FFE680,#FFC62E 58%,#EBA114);box-shadow:0 4px 14px rgba(232,163,23,.35)}
-@container pg (max-width:520px){.tag{top:9px;right:10px;padding:5px 10px;font-size:10px;letter-spacing:.1em}}
-</style></head>
+</style>
+<link rel="stylesheet" href="/winter/french-plan.css">
+</head>
 <body>
-<canvas id="trail"></canvas><div id="cring"></div><div id="cdot"></div>
 <div class="page"><div class="shell">
 
-<div class="hero"><div class="tag" id="tag" style="display:none"></div>
+<div class="hero">
   <div class="av"><div><img alt="Vyom, founder of Frenchify" src="data:image/jpeg;base64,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"></div></div>
   <div class="ht"><div class="brand">FRENCHIFY <b>WITH VYOM</b></div>
-  <h1>BLACK <span>FRIDAY</span></h1>
-  <div class="hsub" id="hs"><span class="fy">FIND YOUR DEAL · </span><b>ENDS IN <span id="cd" style="font-variant-numeric:tabular-nums"></span></b></div></div>
+  <h1>Your French PR Plan</h1>
+  <p class="hsub">The winter edition</p></div>
 </div>
 
 <div class="body">
@@ -294,21 +282,20 @@ ol.steps li:before{background:linear-gradient(145deg,#FFE680,#E39B0C);color:#3B2
 
   <div class="q" id="gate" style="display:none">
     <div class="prog"><div class="track"><i style="width:100%"></i></div><div class="pl"><span>LAST STEP</span><span>100% complete</span></div></div>
-    <h2>Where should we send your plan, plus the Black Friday offer you are currently eligible for?</h2>
+    <h2>Where should we send your personalized French plan?</h2>
     <form id="gform" novalidate>
       <div class="fld"><label for="fname">FULL NAME</label><input id="fname" name="name" type="text" autocomplete="name" placeholder="First and last name"></div>
       <div class="fld"><label for="femail">EMAIL</label><input id="femail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></div>
       <div class="fld"><label for="fphone">PHONE</label><input id="fphone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 416 555 0123"></div>
-      <div class="fld"><p class="qlab">Would you like us to send you this Black Friday offer and more information about Frenchify programs? (optional)</p>
+      <div class="fld"><p class="qlab">Would you like to receive Frenchify program information and offers? (optional)</p>
         <div class="opts" id="cpref"></div></div>
       <p class="err" id="gerr" role="alert"></p>
       <p class="consent">If you choose to receive messages, we only contact you about Frenchify. You can say stop at any time. <a href="https://frenchifywithvyom.com/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></p>
-      <div class="nav"><button type="button" class="back" id="gback" style="visibility:visible">&larr; Back</button><button type="submit" class="next" id="gnext">Show my Black Friday offer &rarr;</button></div>
+      <div class="nav"><button type="button" class="back" id="gback" style="visibility:visible">&larr; Back</button><button type="submit" class="next" id="gnext">Show my French plan &rarr;</button></div>
     </form>
   </div>
   <iframe name="jfsink" title="" style="display:none;width:0;height:0;border:0"></iframe>
 
-  <div class="slide" id="ended" style="display:none"><div class="eye">BLACK FRIDAY</div><p style="font-weight:800;font-size:clamp(20px,5cqw,28px);margin-top:8px">This offer has ended.</p><p class="sm">Questions about your next step? Email <a href="mailto:admin@frenchifywithvyom.com" style="color:var(--brown);font-weight:700">admin@frenchifywithvyom.com</a></p></div>
   <div id="result" aria-live="polite"></div>
   <template id="workshop-template">
     <section class="workshop" aria-labelledby="results-workshop-title">
@@ -339,7 +326,7 @@ var LEAD_WEBHOOK="";           /* optional: paste a GoHighLevel webhook URL to a
 var lead={name:"",email:"",phone:"",pref:""};
 var PREFS=["Yes, by email","Yes, by text or WhatsApp","Yes, by email and text or WhatsApp"];
 function mail(subject){
- var L=["Hi Frenchify team,","","I would like to claim this Black Friday offer: "+subject+".","","Name: "+lead.name,"Email: "+lead.email,"Phone: "+(lead.phone||"-")];
+ var L=["Hi Frenchify team,","","I’m getting in touch about: "+subject+".","","Name: "+lead.name,"Email: "+lead.email,"Phone: "+(lead.phone||"-")];
  if(P){L.push("","Goal: "+P.gl,"Level: "+P.lt);if(P.wpl)L.push("Work permit: "+P.wpl);L.push("Learning style: "+P.ml,"Exam: "+P.ex,"Recommended path: "+P.title,"Offer shown: "+P.offerText,"Contact preference: "+lead.pref)}
  L.push("","Thank you.");
  return "mailto:"+MAIL+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(L.join("\n"));
@@ -355,16 +342,16 @@ var PL={a1i:PP+"67e8ba24717876a0a6a43b45",a1f:PP+"684971904d2e493514bd28c6",ci:P
 var NOTE="Your test fee is credited toward your course if you register the same day or the next day.";
 var SPEAK="Can you speak for 2 to 3 minutes on a topic, in past and future tense, without preparing? If not yet, we start you at A2 first.";
 function STEPS_CODE(){return ['Pick your deal and copy its code.','Tap Pay now and enter the code at checkout.','Finish your payment and we get you started.']}
-function STEPS(test){return [test?'Take your test, or skip it if you already know your level.':'Choose your course in Next steps.','Tap Claim my Black Friday deal. It opens an email with your details, ready to send.','We confirm your total. Send your e-Transfer and we get you started.']}
+function STEPS(test){return [test?'Take your test, or skip it if you already know your level.':'Choose your course in Next steps.','Contact the team by email to confirm your program and price.','We confirm your total. Send your e-Transfer and we get you started.']}
 var NXI={a1t:["A1 level test","Take the test",A1_TEST||M("I want to take the A1 test")],a2t:["A2 level test","Take the test",A2_TEST],a1c:["A1 course","Course info and timings",SITE+"a1-course/"],a2c:["A2 course","Course info and timings",SITE+"a2-course/"],b1c:["B1 course","Course info and timings",EP1],clb:["CLB 5 course","Course info and timings",EP1],b2c:["B2 course","Course info and timings",SITE+"b2-course/"],call:["Book a call","Talk to our team",CALL]};
-var CL="Claim my Black Friday deal";
+var CL="Ask about my course offer";
 var OFFERS={
  begin:{saves:[],codes:true,nx:["a1c","a2c"],claim:null,test:false},
  a1:{saves:[],codes:true,nx:["a1t","a2c"],claim:null,test:true,note:true},
- a1p:{saves:[["$100","A2 + CLB 5 combo"],["$100","A2 + B1 combo"]],nx:["a1t","a2c","clb","b1c"],claim:[CL,"A2 combo Black Friday offer"],test:true,note:true},
+ a1p:{saves:[["$100","A2 + CLB 5 combo"],["$100","A2 + B1 combo"]],nx:["a1t","a2c","clb","b1c"],claim:[CL,"A2 combo course offer"],test:true,note:true},
  a2weak:{saves:[],codes:true,nx:["a2c","a2t"],claim:null,test:false,note:true},
- a2weakp:{saves:[["$100","A2 + CLB 5 combo"],["$100","A2 + B1 combo"]],nx:["a2c","clb","b1c","a2t"],claim:[CL,"A2 combo Black Friday offer"],test:false,note:true},
- a2ok_combo:{saves:[],nx:["a2t"],claim:[CL,"B2 combo Black Friday offer"],test:true,note:true,tip:true},
+ a2weakp:{saves:[["$100","A2 + CLB 5 combo"],["$100","A2 + B1 combo"]],nx:["a2c","clb","b1c","a2t"],claim:[CL,"A2 combo course offer"],test:false,note:true},
+ a2ok_combo:{saves:[],nx:["a2t"],claim:[CL,"B2 combo course offer"],test:true,note:true,tip:true},
  a2ok_clb:{saves:[],nx:["a2t","clb"],claim:["Email us about CLB 5","CLB 5 course question"],test:true,note:true,tip:true},
  b2:{saves:[],nx:["b2c","call"],claim:["Email us about B2","B2 enrollment question"],test:false},
  unsure:{saves:[["up to $150","On A1 and A2, once we confirm your level"]],nx:["a1t","a2t","call"],claim:null,test:true,note:true}
@@ -454,6 +441,8 @@ function plan(){
  r.offerText=offerText(r);
  return r;
 }
+// The November coupons still expire at midnight ET. The quiz and workshop do not.
+var OFFER_END = Date.UTC(2026,11,1,5);
 function offerParts(p){
  var k=p.key,o=OFFERS[k],sv=o.saves.slice();
  var flexFirst=(p.method===0||p.method===1);
@@ -474,7 +463,8 @@ function offerParts(p){
  if(k==="a2ok_clb")sv=[["$100","If placed at A2: A2 + CLB 5 combo"]];
  if(p.goal===0&&(k==="a1p"||k==="a2weakp"))sv=[sv[0]];
  var nx=o.nx.filter(function(id){return !(p.goal===0&&id==="b1c")});
- return{o:o,sv:sv,nx:nx};
+ var expired=Date.now()>=OFFER_END;
+ return{o:o,sv:expired?[]:sv,nx:nx,expired:expired};
 }
 function offerText(p){var q=offerParts(p);var t=q.sv.map(function(x){return "Save "+x[0]+" "+x[1]+(x[2]?" (code "+x[2]+")":"")}).join("; ");return t||"No discount"}
 function finish(p){
@@ -483,7 +473,7 @@ function finish(p){
  h+='<div class="slide first"><div class="eye">RECOMMENDED FOR YOU</div><div class="path">'+p.path.map(function(s,i){return (i?'<span class="arr">&rarr;</span>':'')+'<span class="chip">'+esc(s)+'</span>'}).join('')+'</div></div>';
  h+='<div class="slide"><div class="eye">YOUR ANSWERS</div><div class="rows">'+p.rows.map(function(r){return '<div class="pr"><small>'+esc(r[0].toUpperCase())+'</small><span>'+esc(r[1])+'</span></div>'}).join('')+'</div></div>';
  h+=document.getElementById("workshop-template").innerHTML;
- if(q.sv.length){h+='<div class="gift"><div class="eye">YOUR BLACK FRIDAY OFFER</div>';
+ if(q.sv.length){h+='<div class="gift"><div class="eye">YOUR COURSE OFFER</div>';
  h+=q.sv.map(function(x){
    var r='<div class="sv"><strong>Save '+esc(x[0])+'</strong><span>'+esc(x[1])+'</span>';
    if(x[2]){
@@ -497,11 +487,13 @@ function finish(p){
  if(o.tip)h+='<p class="sm"><b>Quick check.</b> '+esc(SPEAK)+'</p>';
  if(o.note)h+='<p class="sm"><b>Test fee credit.</b> '+esc(NOTE)+'</p>';
  h+='</div>';
+ if(!q.expired){
  h+='<div class="slide"><div class="eye">'+(o.codes?'HOW TO USE YOUR CODE':'HOW TO CLAIM')+'</div><ol class="steps">'+(o.codes?STEPS_CODE():STEPS(o.test)).map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol>';
  if(o.claim)h+='<div class="btns"><a class="btn" href="'+esc(mail(o.claim[1]))+'">'+esc(o.claim[0])+'</a></div>';
  if(!o.codes)h+='<div class="pay"><small>PAY BY INTERAC E-TRANSFER</small><div class="payrow"><strong>'+esc(PAY)+'</strong><button type="button" class="copy" data-copy="'+esc(PAY)+'">Copy</button></div><p>Add your full name in the message. We confirm your exact total before you send.</p></div>';
- h+='<p class="fine">Black Friday purchases are final sale. No refunds. Offer ends Nov 30 at midnight ET.</p></div>';
+ h+='<p class="fine">Promotional purchases are final sale. No refunds. Offer ends Nov 30 at midnight ET.</p></div>';
  if(o.codes){var iC=h.indexOf('<div class="slide"><div class="eye">HOW TO USE YOUR CODE');h=h.slice(0,iN)+h.slice(iC)+h.slice(iN,iC)}
+ }
  res.innerHTML=h;
  gate.style.display="none";qwrap.style.display="none";
  document.getElementById("chg").onclick=function(){res.innerHTML="";qwrap.style.display="";cur=0;render();toTop()};
@@ -535,64 +527,13 @@ function save(p){
 
 render();
 
-/* real countdown to the offer end: Nov 30 midnight ET (EST, UTC-5), same for everyone */
-(function(){
- var END=Date.UTC(2026,11,1,5,0,0),el=document.getElementById("cd"),over=false;
- function p(n){return n<10?"0"+n:""+n}
- function stop(){
-  if(over)return;over=true;
-  document.getElementById("hs").textContent="BLACK FRIDAY OFFER ENDED";document.getElementById("tag").style.display="none";
-  qwrap.style.display="none";gate.style.display="none";res.innerHTML="";
-  document.getElementById("ended").style.display="";
- }
- function tick(){
-  var ms=END-Date.now();
-  if(ms<=0){stop();return}
-  var s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),c=s%60;
-  var et=new Date(Date.now()-5*3600*1000),left=30-et.getUTCDate()+1,tg=document.getElementById("tag");
-  if(et.getUTCMonth()===10&&left>=1&&left<=3){tg.textContent=left===1?"LAST DAY":"LAST "+left+" DAYS";tg.style.display=""}else tg.style.display="none";
-  el.textContent=(d?d+"d ":"")+p(h)+"h "+p(m)+"m "+p(c)+"s";
-  setTimeout(tick,1000-Date.now()%1000);
- }
- tick();
-})();
-
-/* gold cursor, short soft trail (mouse only) */
-(function(){
- var fine=window.matchMedia&&window.matchMedia("(hover:hover) and (pointer:fine)").matches;
- var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
- if(!fine)return;
- var dot=document.getElementById("cdot"),ring=document.getElementById("cring"),cv=document.getElementById("trail"),ctx=cv.getContext("2d");
- var mx=-100,my=-100,rx=-100,ry=-100,pts=[],run=false,dpr=Math.min(window.devicePixelRatio||1,2);
- function size(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
- size();addEventListener("resize",size);
- addEventListener("pointermove",function(e){
-  if(e.pointerType&&e.pointerType!=="mouse")return;
-  document.documentElement.classList.add("fx");
-  mx=e.clientX;my=e.clientY;
-  dot.style.transform="translate("+mx+"px,"+my+"px)";
-  if(!still){pts.push({x:mx,y:my,t:performance.now()});if(pts.length>8)pts.shift()}
-  var h=e.target.closest?e.target.closest(".opt,.btn,summary,.chg,a"):null;
-  ring.classList.toggle("hot",!!h);
-  var c=e.target.closest?e.target.closest(".opt"):null;
-  if(c){var r=c.getBoundingClientRect();c.style.setProperty("--mx",(mx-r.left)+"px");c.style.setProperty("--my",(my-r.top)+"px")}
-  if(!run){run=true;requestAnimationFrame(tick)}
- });
- document.addEventListener("mouseleave",function(){document.documentElement.classList.remove("fx")});
- var LIFE=140;
- function tick(now){
-  rx+=(mx-rx)*.25;ry+=(my-ry)*.25;
-  ring.style.transform="translate("+rx+"px,"+ry+"px)";
-  ctx.clearRect(0,0,innerWidth,innerHeight);
-  while(pts.length&&now-pts[0].t>LIFE)pts.shift();
-  ctx.lineCap="round";
-  for(var i=1;i<pts.length;i++){
-   var a=pts[i-1],b=pts[i],k=1-(now-b.t)/LIFE;if(k<=0)continue;
-   ctx.strokeStyle="rgba(232,163,23,"+(k*.55)+")";ctx.lineWidth=.8+2.4*k;
-   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-  }
-  if(pts.length||Math.abs(mx-rx)>.5||Math.abs(my-ry)>.5)requestAnimationFrame(tick);else run=false;
- }
-})();
+// A visitor who leaves their results open across midnight keeps the study plan,
+// but no longer sees expired codes or payment instructions.
+function refreshOfferAtExpiry(){
+ var remaining=OFFER_END-Date.now();
+ if(remaining>0){setTimeout(refreshOfferAtExpiry,Math.min(remaining,2147483647));return}
+ if(P && res.innerHTML){P.offerText=offerText(P);finish(P)}
+}
+refreshOfferAtExpiry();
 </script>
 </body></html>

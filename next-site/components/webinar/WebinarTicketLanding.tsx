@@ -8,6 +8,7 @@ import { BfPlaylist, BfVsl } from '@/components/webinar/black-friday/BfVideos';
 import { getWallResults } from '@/lib/wall-results';
 import { WEBINAR_TZ, type Webinar } from '@/lib/webinar';
 import './black-friday/black-friday.css';
+import './winter.css';
 
 /**
  * The webinar landing page, design "Option 2 (Gold Ticket)". Vyom picked it
@@ -259,7 +260,7 @@ export default function WebinarTicketLanding({
   const liveJoinUrl = blackFriday ? webinar.joinUrl : '';
 
   return (
-    <div className={`bfp ${sora.variable}`}>
+    <div className={`bfp ${blackFriday ? '' : 'winter-workshop'} ${sora.variable}`}>
       <IconSprite />
 
       <div className="page">
@@ -290,7 +291,7 @@ export default function WebinarTicketLanding({
             <div className="wrap">
               <div className="hero">
                 <div className="hero-copy">
-                  <p className="eyebrow">Free live workshop · Limited seats</p>
+                  <p className="eyebrow">{blackFriday ? 'Free live workshop · Limited seats' : 'The winter workshop series'}</p>
                   {blackFriday && (
                     <p className="bf-word">
                       <span className="w">Black</span> <span className="w">Friday</span>
@@ -319,7 +320,7 @@ export default function WebinarTicketLanding({
                       <BfVsl />
                     </div>
                     <div className="t-info">
-                      <p className="t-kicker">Admit one · Free</p>
+                      <p className="t-kicker">{blackFriday ? 'Admit one · Free' : 'Winter edition · Admit one'}</p>
                       <p className="t-title">Live Assessment Workshop</p>
                       <p className="t-host">with Vyom Sharma</p>
                     </div>

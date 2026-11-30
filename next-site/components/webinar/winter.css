@@ -1,0 +1,43 @@
+/* Seasonal skin for the evergreen ticket; the schedule, videos and CTAs stay native. */
+.bfp.winter-workshop {
+  --bg: #0b2c27;
+  --card: #143a33;
+  --ink: #fffaf0;
+  --gold: #edcea2;
+  --gold-soft: #f5dfba;
+  --line: rgb(203 227 216 / 20%);
+  background: radial-gradient(ellipse 68% 710px at 84% 0%, #30594b 0%, transparent 100%), var(--bg);
+}
+.winter-workshop.bfp::before { display: none; }
+.winter-workshop .topbar { border-color: var(--line); }
+.winter-workshop .hero-sec { position: relative; isolation: isolate; }
+.winter-workshop .hero-sec::before {
+  content: ""; position: absolute; inset: 0 0 auto auto; z-index: -1; pointer-events: none;
+  width: clamp(215px, 24vw, 390px); height: auto; aspect-ratio: 350 / 200; border-radius: 0; animation: none;
+  background: url('/winter/pine-and-baubles.svg') right top / contain no-repeat;
+}
+.winter-workshop .hero .eyebrow { display: flex; align-items: center; gap: 12px; }
+.winter-workshop .hero .eyebrow::before { content: ""; width: 30px; height: 1px; background: currentColor; }
+.winter-workshop .hero h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: clamp(44px, 4.4vw, 68px); line-height: 1.06; }
+.winter-workshop .hero .lead { color: #dce7df; }
+.winter-workshop .cta { color: #183a30; background: #eed6ad; box-shadow: none; }
+.winter-workshop .cta:hover { background: #fff0d5; }
+.winter-workshop .cta-arrow { background: rgb(31 68 54 / 12%); }
+.winter-workshop .ticket {
+  --ink: #153b31; --gold: #874051;
+  background: #faf6eb; border-color: #d8c6a4; box-shadow: 0 28px 74px -36px #031c14;
+}
+.winter-workshop .t-title { font-family: Georgia, 'Times New Roman', serif; font-weight: 500; }
+.winter-workshop .t-host, .winter-workshop .t-label, .winter-workshop .t-stub s { color: #536b60; }
+.winter-workshop .perf::before { border-color: #c0c8b8; }
+.winter-workshop .play { color: white; background: rgb(16 54 43 / 62%); }
+.winter-workshop .g-host { background: #194239; }
+.winter-workshop .ticket .t-kicker, .winter-workshop .t-free { color: #803b4a; }
+.winter-workshop .s-solution::before, .winter-workshop .s-vyom::before { background: radial-gradient(ellipse at center, rgb(79 123 101 / 16%), transparent 65%); }
+@media (max-width: 899px) {
+  .winter-workshop .hero-sec::before { width: 170px; opacity: .6; }
+}
+@media (max-width: 599px) {
+  .winter-workshop .hero-sec::before { width: 100px; opacity: .45; }
+  .winter-workshop .hero h1 { font-size: clamp(33px, 8vw, 44px); line-height: 1.08; }
+}

@@ -6,6 +6,21 @@ import { runInNewContext } from 'node:vm';
 const html = readFileSync(new URL('../public/french-pr-plan.html', import.meta.url), 'utf8');
 const workshop = html.match(/<template id="workshop-template">([\s\S]*?)<\/template>/)?.[1];
 const resultsCode = html.slice(html.indexOf('function finish(p){'), html.indexOf('/* save the lead (Jotform'));
+const offerCode = html.slice(html.indexOf('var OFFER_END ='), html.indexOf('function finish(p){'));
+
+test('November coupons expire at midnight Eastern, not the quiz or the recommended courses', () => {
+  const context = {OFFERS:{begin:{codes:true,nx:['a1c','a2c'],saves:[]}}, PL:{}, p:{key:'begin',method:0,goal:1}};
+  function at(instant) {
+    const scope = {...context, Date:class extends Date { static now() { return Date.parse(instant); } }};
+    return runInNewContext(offerCode+'\n({parts:offerParts(p),summary:offerText(p)})',scope);
+  }
+  assert.match(at('2026-12-01T04:59:59Z').summary,/BLACK80/);
+  const after = at('2026-12-01T05:00:00Z');
+  assert.equal(after.summary, 'No discount');
+  assert.equal(after.parts.expired, true);
+  assert.equal(after.parts.sv.length, 0);
+  assert.deepEqual(Array.from(after.parts.nx), ['a1c','a2c']);
+});
 
 test('the workshop callout is an inert template until the quiz renders results', () => {
   assert.ok(workshop);

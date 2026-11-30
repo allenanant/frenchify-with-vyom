@@ -31,12 +31,14 @@ export function WebinarDateBadge({ date, label = 'Workshop date' }: { date: stri
 export default function FunnelShell({
   children,
   maxWidth = 'max-w-[640px]',
+  winter = false,
 }: {
   children: React.ReactNode;
   maxWidth?: string;
+  winter?: boolean;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-fnl-surface-alt">
+    <div className={`flex min-h-screen flex-col ${winter ? "bg-[#e8efea] bg-[url('/winter/pine-and-baubles.svg')] bg-[length:clamp(8rem,20vw,20rem)_auto] bg-right-top bg-no-repeat" : 'bg-fnl-surface-alt'}`}>
       <WebinarPixel />
       <main className="flex flex-grow items-center justify-center px-5 py-10 sm:py-14">
         <div

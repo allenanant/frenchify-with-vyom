@@ -41,7 +41,8 @@ export default async function RegisterWebinarPage({
     trackingQuery(await searchParams);
 
   return (
-    <FunnelShell>
+    <FunnelShell winter>
+      <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#7f3849]">Winter workshop series</p>
       <h1 className="font-display text-[26px] font-extrabold leading-[1.1] tracking-[-0.015em] text-fnl-ink sm:text-[34px]">
         You&apos;re Almost In!
       </h1>

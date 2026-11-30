@@ -1,0 +1,51 @@
+/* Winter stationery: evergreen ink, ivory paper, and cranberry sealing wax. */
+:root {
+  --bg: #f9f8f2; --card: #fffefa; --ink: #163d34; --mut: #50665e;
+  --line: #cfddd2; --gold: #658575; --gold2: #f3dfba; --gold3: #3e6857;
+  --brown: #385d4e; --berry: #85394a; --paper-green: #edf3ec;
+}
+.page { background: linear-gradient(90deg, #e4ede7, #f3f5ee 50%, #e4ede7); }
+.shell { min-height: 100vh; box-shadow: 0 0 65px rgb(20 58 45 / 10%); }
+.hero, .workshop {
+  background: url('/winter/pine-and-baubles.svg') right top / min(30%, 240px) auto no-repeat,
+    linear-gradient(120deg, #103b33, #1c4a3d 72%, #315847);
+  color: #fffaf0;
+}
+.hero { border-color: #ceb78f; }
+.hero .ht, .av { position: relative; }
+.av:before { background: rgb(241 224 181 / 9%); }
+.av div { background: #eddbb2; }
+.hero h1, .workshop h2 { font: 400 clamp(40px, 7cqw, 62px)/1.06 Georgia, 'Times New Roman', serif; letter-spacing: -.035em; }
+.hsub { color: #efd6af; text-transform: uppercase; font-size: 12px; }
+.hsub::before, .hsub::after { content: ''; display: inline-block; width: 22px; height: 1px; margin: 0 9px 4px; background: #c9b287; }
+.track { background: #dce7de; }
+.track i { background: linear-gradient(90deg, #275646, #6e9180); }
+.opt:hover, .opt[aria-pressed="true"] { background: var(--paper-green); box-shadow: 0 2px 8px rgb(20 58 45 / 9%); }
+.opt[aria-pressed="true"] .dot { background: #345d4d; }
+.opt[aria-pressed="true"] .dot:after { border-color: white; }
+.next, .btn:not(.alt), .copy { background: var(--berry); color: #fffaf4; }
+.next:hover:not(:disabled), .btn:not(.alt):hover, .copy:hover { background: #6b2c3b; }
+.next:focus-visible, .back:focus-visible, .copy:focus-visible { outline: 2px solid #477561; outline-offset: 3px; }
+.slide, .gift { box-shadow: 0 8px 25px rgb(21 59 48 / 6%); }
+.slide.first, .gift { background: linear-gradient(140deg,#fffdf6,#ecf3eb); border-color: #b6cab9; }
+.chip, .sm, .pay, .app:hover { background: var(--paper-green); border-color: var(--line); color: var(--ink); }
+.gift .eye, .cd small, .sv span, .pay p { color: var(--brown); }
+.sv strong, .code b { color: var(--ink); }
+.code { border-color: #809a86; }
+.gift .btn { background: #fffefa; color: var(--ink); border-color: #9aafa0; }
+.gift .btn:hover { background: #e4eee4; }
+.nx { background: var(--card); }
+.nx i, ol.steps li:before { background: #e4eee5; color: var(--ink); }
+.workshop { border-color: #b5a37d; background-size: min(24%, 155px) auto, auto; }
+.workshop .eye { color: #f3dbb5; max-width: 75%; }
+.workshop h2 { max-width: 20ch; font-size: clamp(28px, 4.5cqw, 36px); }
+.workshop-copy { color: #e1ebe3; }
+.workshop-cta { background: #eed6ad; color: var(--ink); }
+.workshop-cta:hover { background: #ffebc9; }
+@container pg (max-width: 520px) {
+  .hero { padding-block: 18px; background-size: 19% auto, auto; align-items: center; }
+  .hero .ht { padding-right: 12px; }
+  .hero h1 { font-size: clamp(26px, 6.6cqw, 33px); }
+  .hsub { font-size: 10px; }
+  .hsub::before, .hsub::after { display: none; }
+}
