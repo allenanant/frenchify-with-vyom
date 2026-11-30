@@ -30,8 +30,8 @@ test('the workshop callout is an inert template until the quiz renders results',
   assert.match(html, /<div id="result" aria-live="polite"><\/div>/);
 });
 
-for (const codes of [false, true]) {
-  test(`results include one workshop link after the personalized result (checkout codes: ${codes})`, () => {
+for (const [codes,expired] of [[false,false],[true,false],[true,true],[false,true]]) {
+  test(`results include the workshop link (checkout codes: ${codes}, offer expired: ${expired})`, () => {
     const result = { innerHTML: '', querySelectorAll: () => [], scrollIntoView() {} };
     const change = {};
     const quiz = { style: {} };
@@ -41,7 +41,7 @@ for (const codes of [false, true]) {
       qwrap: quiz,
       gate,
       esc: (value) => String(value),
-      offerParts: () => ({ o: { codes, test: true }, nx: [], sv: [] }),
+      offerParts: () => ({ o: { codes, test: true }, nx: [], sv: [], expired }),
       STEPS: () => ['existing checkout instructions'],
       STEPS_CODE: () => ['existing checkout instructions'],
       PAY: 'test@example.com',
@@ -53,7 +53,12 @@ for (const codes of [false, true]) {
     runInNewContext(`${resultsCode}\nfinish({path:['A1','A2'], rows:[['Level','Beginner']]});`, scriptScope);
     assert.equal((result.innerHTML.match(/href="\/webinar-form\/"/g) || []).length, 1);
     assert.ok(result.innerHTML.indexOf('YOUR ANSWERS') < result.innerHTML.indexOf('FREE LIVE WORKSHOP WITH VYOM'));
-    assert.match(result.innerHTML, /existing checkout instructions/);
+    if (expired) {
+      assert.doesNotMatch(result.innerHTML, /existing checkout instructions|E-TRANSFER|Offer ends Nov 30/);
+      assert.match(result.innerHTML, /EXPLORE THE COURSES|YOUR NEXT STEPS/);
+    } else {
+      assert.match(result.innerHTML, /existing checkout instructions/);
+    }
     assert.equal(quiz.style.display, 'none');
     assert.equal(gate.style.display, 'none');
     change.onclick();
