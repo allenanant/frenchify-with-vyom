@@ -30,8 +30,9 @@ const focusRing =
 
 const links = {
   punya: 'https://api.leadconnectorhq.com/widget/bookings/french-for-pr-11-guidance-call',
-  darshan: 'https://api.leadconnectorhq.com/widget/bookings/darshanp',
   khushi: 'https://api.leadconnectorhq.com/widget/bookings/khushi-patel',
+  ashish:
+    'https://api.leadconnectorhq.com/widget/bookings/ashish-kohli-30-mins-one-on-onf25esfyjd43idglfps8uq446',
   harleen:
     'https://api.leadconnectorhq.com/widget/bookings/harleen-kaur-30-mins-one-on-onf25esfyjd43id7imab6s2fmxiihif9',
   a1Analysis: 'https://learn.frenchifywithvyom.com/l/4ad717fb2a',
@@ -43,9 +44,11 @@ const links = {
 
 const approvedPortraits = {
   punya: '/team/punya-sharma.jpg',
-  darshan: '/team/darshan-patel.jpg',
   khushi: '/team/khushi-patel.jpg',
   harleen: '/team/harleen-kaur.jpg',
+  // Same photo as his card on /one-on-one-speaking (Vyom: "His photo is provided earlier").
+  ashish:
+    'https://assets.cdn.filesafe.space/cmjlzerv4DUDyZFj6PYO/media/6a32671a5408771d1634c5df.png',
 } as const;
 
 type Advisor = {
@@ -83,20 +86,6 @@ const advisors: Advisor[] = [
     showIntroSlot: true,
   },
   {
-    name: 'Darshan Patel',
-    initials: 'DP',
-    badge: '3+ years of experience',
-    meta: 'TEF/TCF Guidance · 30 min video call',
-    description:
-      'For learners who want detailed TEF or TCF preparation guidance and a clear, structured plan for the next stage of their preparation.',
-    originalPrice: '$35',
-    price: 'CAD $25',
-    button: 'Book with Darshan',
-    href: links.darshan,
-    imageSrc: approvedPortraits.darshan,
-    imagePosition: 'object-[50%_36%]',
-  },
-  {
     name: 'Khushi Patel',
     initials: 'KP',
     badge: 'Co-creator and founder',
@@ -125,12 +114,12 @@ const faqs = [
   {
     question: "I'm a complete beginner. Which call should I book?",
     answer:
-      'You can book with Punya, Khushi or Darshan. Punya is a good first step if you are new to Frenchify and want help choosing a program.',
+      'You can book with Punya or Khushi. Punya is a good first step if you are new to Frenchify and want help choosing a program.',
   },
   {
     question: "I've studied French before. How do I know my level?",
     answer:
-      'For B1 or B2, book an analysis call with Harleen. For A1 or A2, take the Frenchify analysis test directly. Our team will connect with you after the test for a detailed discussion and your results.',
+      'For B1 or B2, book an analysis call with Ashish or Harleen. For A1 or A2, take the Frenchify analysis test directly. Our team will connect with you after the test for a detailed discussion and your results.',
   },
   {
     question: 'What is the difference between a guidance call and an analysis?',
@@ -140,12 +129,12 @@ const faqs = [
   {
     question: 'Is video mandatory?',
     answer:
-      'Calls with Punya, Darshan and Harleen are held over video so we can guide you properly and have a proper discussion. The session with Khushi is a phone call.',
+      'Calls with Punya, Ashish and Harleen are held over video so we can guide you properly and have a proper discussion. The session with Khushi is a phone call.',
   },
   {
     question: 'What if I miss my call?',
     answer:
-      "You will need to pay again and rebook. For Darshan's calls, you can pay a rescheduling fee and book again.",
+      'You will need to pay again and rebook.',
   },
   {
     question: 'What should I prepare before the call?',
@@ -560,11 +549,11 @@ export default function ContactExperience() {
               Book a guidance call
             </h2>
             <p className="mt-4 text-base leading-7 text-[#5d6380] sm:text-lg">
-              Three people who can help you plan. Choose the one that matches what you need.
+              Two people who can help you plan. Choose the one that matches what you need.
             </p>
           </Reveal>
 
-          <div className="mt-10 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid items-stretch gap-6 md:grid-cols-2">
             {advisors.map((advisor, index) => (
               <Reveal key={advisor.name} delay={index * 0.06} className="h-full">
                 <AdvisorCard advisor={advisor} />
@@ -587,7 +576,44 @@ export default function ContactExperience() {
           </Reveal>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            {/* Vyom's doc, tab "30 Nov": Ashish goes before Harleen. Price and text from his GHL calendar (1 Dec 2026). */}
             <Reveal className="h-full">
+              <article className="flex h-full flex-col rounded-3xl border border-[#e4e7f2] bg-white p-5 shadow-[0_18px_50px_-35px_rgba(22,35,95,0.45)] sm:p-7">
+                <div className="flex items-start gap-4">
+                  <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-2xl border-4 border-blue-50 bg-white shadow-sm">
+                    <Image
+                      src={approvedPortraits.ashish}
+                      alt="Ashish Kohli, Frenchify analysis advisor"
+                      fill
+                      sizes="128px"
+                      className="object-cover object-center"
+                    />
+                  </div>
+                  <div className="min-w-0 pt-1">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-800">
+                      <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      TEF Canada CLB 10 · 8 · 7 · 7
+                    </span>
+                    <h3 className="mt-3 font-display text-2xl font-bold text-[#121a31]">Ashish Kohli</h3>
+                  </div>
+                </div>
+                <p className="mt-5 text-sm font-semibold leading-6 text-[#4f5872]">
+                  Speaking Level Check · 30 min video call
+                </p>
+                <p className="mt-3 flex-1 text-[15px] leading-7 text-[#5d6380]">
+                  A live speaking test for B1 or B2, TEF or TCF, so you begin at the correct Frenchify level and course.
+                </p>
+                <div className="mt-6 flex items-baseline gap-2">
+                  <span className="text-sm text-gray-400 line-through decoration-2">$30</span>
+                  <span className="font-display text-2xl font-extrabold text-[#121a31]">CAD $15</span>
+                </div>
+                <ExternalCta href={links.ashish} className="mt-4 w-full sm:w-full">
+                  Book with Ashish
+                </ExternalCta>
+              </article>
+            </Reveal>
+
+            <Reveal className="h-full" delay={0.06}>
               <article className="flex h-full flex-col rounded-3xl border border-[#e4e7f2] bg-white p-5 shadow-[0_18px_50px_-35px_rgba(22,35,95,0.45)] sm:p-7">
                 <div className="flex items-start gap-4">
                   <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-2xl border-4 border-blue-50 bg-white shadow-sm">
@@ -623,7 +649,7 @@ export default function ContactExperience() {
               </article>
             </Reveal>
 
-            <Reveal className="h-full" delay={0.06}>
+            <Reveal className="h-full lg:col-span-2" delay={0.12}>
               <article className="flex h-full flex-col rounded-3xl border border-[#e4e7f2] bg-[#f9faff] p-5 shadow-[0_18px_50px_-35px_rgba(22,35,95,0.45)] sm:p-7">
                 <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-900">
                   <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
