@@ -224,33 +224,6 @@ export const mentors: Mentor[] = [
     ],
   },
   {
-    slug: "bhavya-sood",
-    name: "Bhavya Sood",
-    // Headshot supplied by Vyom, Aug 2026 - not on the GHL CDN like the others.
-    photo: "/images/mentors/bhavya-sood.webp",
-    specialty: "Cleared TCF Canada",
-    // TCF is scored out of 20 per module with a CEFR band, not in CLB, so the
-    // scores stay in the blurb rather than being forced into the clb pill.
-    blurb:
-      "Cleared the TCF Canada exam with 16/20 in Speaking and 12/20 in Writing, plus C1 in Listening and B2 in Reading. Bring a prepared topic or practise one on the spot.",
-    sessions: [
-      {
-        bookingUrl:
-          "https://api.leadconnectorhq.com/widget/bookings/bhavya-sood-30-mins-one-on-onf25esfyjd43imvyjvfd23pi96j4qin",
-        price: "CA$14.99",
-        duration: 30,
-        label: "30 Mins One-on-One Speaking",
-      },
-      {
-        bookingUrl:
-          "https://api.leadconnectorhq.com/widget/bookings/bhavya-sood-30-mins-one-on-onf25esfyjd43imvyjvfd23pi96j4qinjzdzmf",
-        price: "CA$19.99",
-        duration: 45,
-        label: "45 Mins One-on-One Speaking",
-      },
-    ],
-  },
-  {
     slug: "aakriti-punaini",
     name: "Aakriti Punaini",
     // Headshot supplied by Vyom, Nov 2026 - not on the GHL CDN like the others.
@@ -298,6 +271,56 @@ export const mentors: Mentor[] = [
       {
         bookingUrl:
           "https://api.leadconnectorhq.com/widget/bookings/darsh-patel-50-mins-one-on-onendrb71",
+        price: "CA$17.99",
+        duration: 50,
+        label: "50 Mins One-on-One Speaking",
+      },
+    ],
+  },
+  {
+    slug: "parneet-kaur",
+    name: "Parneet Kaur",
+    // Headshot supplied by Vyom, Dec 2026 - not on the GHL CDN like the others.
+    photo: "/images/mentors/parneet-kaur.webp",
+    specialty: "TEF & TCF Speaking Instructor",
+    // Reading · Listening · Writing · Speaking, as her calendar lists them.
+    clb: "CLB 11 · 9 · 7 · 8",
+    blurb:
+      "Prepare a speaking topic for your level and exam type so Parneet can give you feedback on sentence structure, pronunciation and fluency, or practise spontaneous speaking in the session.",
+    sessions: [
+      {
+        calendarId: "NWTnyrVDic5cSuEfvevz",
+        price: "CA$10.99",
+        duration: 30,
+        label: "30 Mins One-on-One Speaking",
+      },
+      {
+        calendarId: "hBH12xLfspdn7IlOMcWR",
+        price: "CA$17.99",
+        duration: 50,
+        label: "50 Mins One-on-One Speaking",
+      },
+    ],
+  },
+  {
+    slug: "parth-patel",
+    name: "Parth Patel",
+    // Headshot supplied by Vyom, Dec 2026 - not on the GHL CDN like the others.
+    photo: "/images/mentors/parth-patel.webp",
+    specialty: "TEF & TCF Speaking Instructor",
+    // Reading · Listening · Writing · Speaking, as his calendar lists them.
+    clb: "CLB 9 · 12 · 8 · 8",
+    blurb:
+      "Prepare a speaking topic for your level and exam type so Parth can give you feedback on sentence structure, pronunciation and fluency, or practise spontaneous speaking in the session.",
+    sessions: [
+      {
+        calendarId: "8NSpinlN6Qf8EIPITwCY",
+        price: "CA$10.99",
+        duration: 30,
+        label: "30 Mins One-on-One Speaking",
+      },
+      {
+        calendarId: "lGXQ2X7BRSKohjVcpAvS",
         price: "CA$17.99",
         duration: 50,
         label: "50 Mins One-on-One Speaking",

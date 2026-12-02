@@ -133,6 +133,30 @@ const mentors: Mentor[] = [
     clb: ['CLB 12', 'CLB 12', 'CLB 8', 'CLB 9'],
     link: 'https://api.leadconnectorhq.com/widget/bookings/darsh-patel-30-mins-one-on-one5kdzks',
   },
+  {
+    name: 'Parneet Kaur',
+    blurb:
+      'Prepare a speaking topic for your level and get feedback on structure, pronunciation and fluency.',
+    // Headshot supplied by Vyom, Dec 2026 - not on the GHL CDN like the others.
+    img: '/images/mentors/parneet-kaur.webp',
+    badge: { Icon: Award, text: 'TEF & TCF Speaking Instructor', color: 'text-blue-600' },
+    // Her calendar says she cleared TEF Canada; it says nothing about sitting TCF.
+    certifiedLabel: 'TEF Canada Certified',
+    clb: ['CLB 11', 'CLB 9', 'CLB 7', 'CLB 8'],
+    link: 'https://api.leadconnectorhq.com/widget/booking/rBQ58XBqMmD26yXoYQKr',
+  },
+  {
+    name: 'Parth Patel',
+    blurb:
+      'Prepare a speaking topic for your level and get feedback on structure, pronunciation and fluency.',
+    // Headshot supplied by Vyom, Dec 2026 - not on the GHL CDN like the others.
+    img: '/images/mentors/parth-patel.webp',
+    badge: { Icon: Award, text: 'TEF & TCF Speaking Instructor', color: 'text-blue-600' },
+    // His calendar says he cleared TEF Canada; it says nothing about sitting TCF.
+    certifiedLabel: 'TEF Canada Certified',
+    clb: ['CLB 9', 'CLB 12', 'CLB 8', 'CLB 8'],
+    link: 'https://api.leadconnectorhq.com/widget/booking/QyCAORK4oyPwzw0uwazG',
+  },
 ];
 
 const faqs: FaqItem[] = [
