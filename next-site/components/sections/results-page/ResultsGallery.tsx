@@ -274,7 +274,7 @@ function PrivacyResultCard() {
   );
 }
 
-function ReviewWidget() {
+export function ReviewWidget() {
   useEffect(() => {
     const existing = document.querySelector<HTMLScriptElement>(
       'script[src="https://reputationhub.site/reputation/assets/review-widget.js"]'

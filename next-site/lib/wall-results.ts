@@ -39,3 +39,34 @@ export function getWallResults(): WallResults {
   }
   return results;
 }
+
+export type WallResultItem = { src: string; level: WallLevel };
+
+/**
+ * Every result as one flat list, newest upload batch first across all walls.
+ * The Wall of Excellence design (Dec 2026) shows one grid with filter tabs,
+ * so "All results" needs the walls mixed by date, not stacked one by one.
+ * Reads the same files as getWallResults and does not change their format.
+ */
+export function getWallResultItems(): WallResultItem[] {
+  if (!fs.existsSync(CONTENT_DIR)) return [];
+  const items: WallResultItem[] = [];
+  fs.readdirSync(CONTENT_DIR)
+    .filter((f) => f.endsWith('.md'))
+    .map((file) => {
+      const { data } = matter(fs.readFileSync(path.join(CONTENT_DIR, file), 'utf-8'));
+      return {
+        level: toWallLevel(data.clbLevel),
+        images: Array.isArray(data.images) ? (data.images as unknown[]).map(String) : [],
+        createdAt: data.createdAt,
+        id: file,
+      };
+    })
+    .sort(newestFirst)
+    .forEach((entry) => {
+      for (const src of entry.images) {
+        if (src) items.push({ src, level: entry.level });
+      }
+    });
+  return items;
+}
