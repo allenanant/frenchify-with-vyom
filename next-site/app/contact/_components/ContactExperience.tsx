@@ -29,6 +29,7 @@ const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2';
 
 const links = {
+  riya: 'https://api.leadconnectorhq.com/widget/bookings/frenchify-consultation-riya',
   punya: 'https://api.leadconnectorhq.com/widget/bookings/french-for-pr-11-guidance-call',
   khushi: 'https://api.leadconnectorhq.com/widget/bookings/khushi-patel',
   ashish:
@@ -57,8 +58,9 @@ type Advisor = {
   badge: string;
   meta: string;
   description: string;
-  originalPrice: string;
+  originalPrice?: string;
   price: string;
+  offerNote?: string;
   button: string;
   href: string;
   imageSrc?: string;
@@ -69,6 +71,17 @@ type Advisor = {
 };
 
 const advisors: Advisor[] = [
+  {
+    name: 'Riya Kalra',
+    initials: 'RK',
+    badge: 'Program guidance',
+    meta: 'Frenchify team · 30 min video call',
+    description:
+      'Talk through your French level, exam goals and timeline with Riya to find the right Frenchify program.',
+    price: 'CAD $10',
+    button: 'Book with Riya',
+    href: links.riya,
+  },
   {
     name: 'Punya Sharma',
     initials: 'PS',
@@ -114,7 +127,7 @@ const faqs = [
   {
     question: "I'm a complete beginner. Which call should I book?",
     answer:
-      'You can book with Punya or Khushi. Punya is a good first step if you are new to Frenchify and want help choosing a program.',
+      'You can book with Riya, Punya or Khushi for help choosing a program and planning how to get started.',
   },
   {
     question: "I've studied French before. How do I know my level?",
@@ -129,12 +142,12 @@ const faqs = [
   {
     question: 'Is video mandatory?',
     answer:
-      'Calls with Punya, Ashish and Harleen are held over video so we can guide you properly and have a proper discussion. The session with Khushi is a phone call.',
+      'Calls with Riya, Punya, Ashish and Harleen are held over video. The session with Khushi is a phone call.',
   },
   {
     question: 'What if I miss my call?',
     answer:
-      'You will need to pay again and rebook.',
+      'You will need to rebook. If your call was paid, you will need to pay again.',
   },
   {
     question: 'What should I prepare before the call?',
@@ -207,7 +220,7 @@ function ProfilePortrait({ advisor }: { advisor: Advisor }) {
       ) : (
         <div
           className="flex h-full w-full items-center justify-center bg-[linear-gradient(145deg,#1d4ed8,#16235f)] text-2xl font-extrabold tracking-wide text-white"
-          aria-label={`${advisor.name} profile photo coming soon`}
+          aria-hidden="true"
         >
           {advisor.initials}
         </div>
@@ -277,9 +290,15 @@ function AdvisorCard({ advisor }: { advisor: Advisor }) {
       )}
 
       <div className="mt-6 flex items-baseline gap-2">
-        <span className="text-sm text-gray-400 line-through decoration-2">{advisor.originalPrice}</span>
+        {advisor.originalPrice && (
+          <del className="text-sm text-gray-500 decoration-2">
+            <span className="sr-only">Regular price </span>
+            {advisor.originalPrice}
+          </del>
+        )}
         <span className="font-display text-2xl font-extrabold text-[#121a31]">{advisor.price}</span>
       </div>
+      {advisor.offerNote && <p className="mt-1 text-sm text-[#4f5872]">{advisor.offerNote}</p>}
       <ExternalCta
         href={advisor.href}
         amber={advisor.recommended}
@@ -341,7 +360,7 @@ function FaqAccordion() {
   );
 }
 
-export default function ContactExperience() {
+export default function ContactExperience({ riyaOfferActive }: { riyaOfferActive: boolean }) {
   const [joinOpen, setJoinOpen] = useState(false);
 
   return (
@@ -549,14 +568,25 @@ export default function ContactExperience() {
               Book a guidance call
             </h2>
             <p className="mt-4 text-base leading-7 text-[#5d6380] sm:text-lg">
-              Two people who can help you plan. Choose the one that matches what you need.
+              Choose the advisor who can help you plan your next step.
             </p>
           </Reveal>
 
-          <div className="mt-10 grid items-stretch gap-6 md:grid-cols-2">
+          <div className="mt-10 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
             {advisors.map((advisor, index) => (
               <Reveal key={advisor.name} delay={index * 0.06} className="h-full">
-                <AdvisorCard advisor={advisor} />
+                <AdvisorCard
+                  advisor={
+                    advisor.href === links.riya && riyaOfferActive
+                      ? {
+                          ...advisor,
+                          originalPrice: advisor.price,
+                          price: 'CAD $0',
+                          offerNote: 'Use code RIYAFREE at booking through December 10.',
+                        }
+                      : advisor
+                  }
+                />
               </Reveal>
             ))}
           </div>
