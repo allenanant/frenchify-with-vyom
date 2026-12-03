@@ -44,6 +44,7 @@ const links = {
 } as const;
 
 const approvedPortraits = {
+  riya: '/team/riya-kalra.jpg',
   punya: '/team/punya-sharma.jpg',
   khushi: '/team/khushi-patel.jpg',
   harleen: '/team/harleen-kaur.jpg',
@@ -81,6 +82,9 @@ const advisors: Advisor[] = [
     price: 'CAD $10',
     button: 'Book with Riya',
     href: links.riya,
+    imageSrc: approvedPortraits.riya,
+    imagePosition: 'object-top',
+    recommended: true,
   },
   {
     name: 'Punya Sharma',
