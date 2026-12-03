@@ -124,13 +124,17 @@
 .scheduleGrid small { font-size: 11px; color: var(--a1-muted); }
 .comboSection { background: #fffbf2; border-block: 1px solid #f2e9d5; }
 .comboHeader .sectionHeading { margin-bottom: 25px; }
-.saveBadge { background: #fae8b4; color: #795512; padding: 8px 11px; border-radius: 5px; font-size: 11px; font-weight: 750; white-space: nowrap; }
+.saveBadge { background: #fae8b4; color: #795512; padding: 5px 9px; border-radius: 5px; font-size: 11px; font-weight: 750; white-space: nowrap; }
 .comboGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .comboCard { border: 1px solid #e9ddc5; background: #fff; border-radius: 11px; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .comboCard h3 { font-size: 17px; font-weight: 600; letter-spacing: -.025em; }
+.comboCard > div { width: 100%; }
+.comboCardHeading { display: flex; flex-wrap: wrap; gap: 7px 14px; align-items: center; justify-content: space-between; }
 .comboCard p { margin-top: 9px; color: var(--a1-muted); font-size: 12px; }
 .comboCard p > strong { font-size: 27px; color: var(--a1-ink); font-weight: 650; letter-spacing: -.04em; margin-right: 5px; }
-.comboCard > a { width: 100%; }
+.comboPrice del { margin-right: 6px; }
+.comboCoupon code { display: inline-block; background: #f1f5ff; color: #233e84; padding: 2px 7px; border-radius: 4px; font-size: 12px; font-weight: 750; }
+.comboCard > a { width: 100%; margin-top: auto; }
 .comboTiming { margin-top: 18px; }
 .comboTiming summary { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 13px; font-weight: 600; }
 .comboTiming p { color: var(--a1-muted); font-size: 13px; max-width: 830px; padding-top: 5px; }
@@ -262,7 +266,6 @@
   .scheduleGrid > div { padding: 12px; }
   .scheduleGrid span { font-size: 16px; }
   .comboHeader .sectionHeading { margin-bottom: 12px; }
-  .saveBadge { display: inline-block; font-size: 10px; margin-bottom: 20px; padding: 6px 9px; }
   .comboGrid { grid-template-columns: 1fr; gap: 12px; }
   .comboCard { padding: 18px; gap: 13px; }
   .comboCard h3 { font-size: 16px; }

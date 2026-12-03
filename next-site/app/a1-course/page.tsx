@@ -4,6 +4,8 @@ import A1Overview from './_components/A1Overview';
 import { a1Combos, a1Faqs, a1Programs, a1Schedule } from './_data';
 import styles from './A1Course.module.css';
 
+const formatCad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+
 export const metadata = {
   title: 'A1 French for Beginners — Intensive & Flex',
   description: 'Start French with A1. Compare A1 Intensive with live support ($599 CAD) and A1 Flex ($449 CAD). Same complete curriculum, three months of access.',
@@ -127,10 +129,31 @@ export default function A1CoursePage() {
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.comboSection}`} aria-label="A1 and A2 combo options">
+      <section id="a1-a2-combos" className={`${styles.section} ${styles.comboSection}`} aria-label="A1 and A2 combo options">
         <div className={styles.container}>
-          <div className={styles.comboHeader}><SectionHeading eyebrow="06 / AN OPTIONAL NEXT STEP" title="Want to continue directly into A2?">Save $100 when you register for A1 + A2 together, with no need to register again later.</SectionHeading><span className={styles.saveBadge}>SAVE $100 CAD</span></div>
-          <div className={styles.comboGrid}>{a1Combos.map(combo=><article className={styles.comboCard} key={combo.name}><div><h3>{combo.name} Combo</h3><p><strong>${combo.price}</strong> CAD</p></div><CheckoutLink href={combo.href} secondary>Choose {combo.name.includes('Intensive')?'Intensive':'Flex'} Combo</CheckoutLink></article>)}</div>
+          <div className={styles.comboHeader}>
+            <SectionHeading eyebrow="06 / AN OPTIONAL NEXT STEP" title="Want to continue directly into A2?">
+              Register for A1 + A2 together and enter your combo’s code at checkout to save.
+            </SectionHeading>
+          </div>
+          <div className={styles.comboGrid}>
+            {a1Combos.map(combo => (
+              <article className={styles.comboCard} key={combo.name}>
+                <div>
+                  <div className={styles.comboCardHeading}>
+                    <h3>{combo.name} Combo</h3>
+                    <span className={styles.saveBadge}>Save {formatCad.format(combo.discount)} CAD</span>
+                  </div>
+                  <p className={styles.comboPrice}>
+                    <del>{formatCad.format(combo.price)}</del>{' '}
+                    <strong>{formatCad.format(combo.price - combo.discount)}</strong> CAD with code
+                  </p>
+                  <p className={styles.comboCoupon}>Enter <code>{combo.code}</code> at checkout.</p>
+                </div>
+                <CheckoutLink href={combo.href} secondary>Choose {combo.format} Combo</CheckoutLink>
+              </article>
+            ))}
+          </div>
           <details className={styles.comboTiming}><summary>When does my A2 access start?<ChevronDown size={17} aria-hidden /></summary><p>A1 access lasts 3 months. Your 3 months of A2 access begin <strong>right after you take your A1 test, or when your A1 access ends — whichever comes first.</strong> The two access periods can overlap if you take the A1 test early.</p></details>
         </div>
       </section>

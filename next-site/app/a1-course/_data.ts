@@ -36,8 +36,8 @@ export const a1Schedule = [
 ] as const;
 
 export const a1Combos = [
-  { name: 'A1 + A2 Intensive', price: '1,198', href: 'https://link.fastpaydirect.com/payment-link/6852f4718e1542a54ebcc6e1' },
-  { name: 'A1 + A2 Flex', price: '948', href: 'https://link.fastpaydirect.com/payment-link/68ab529a67ee3b5faf687eb9' },
+  { name: 'A1 + A2 Intensive', format: 'Intensive', price: 1198, discount: 100, code: 'PR100', href: 'https://link.fastpaydirect.com/payment-link/6852f4718e1542a54ebcc6e1' },
+  { name: 'A1 + A2 Flex', format: 'Flex', price: 948, discount: 70, code: 'PR70', href: 'https://link.fastpaydirect.com/payment-link/68ab529a67ee3b5faf687eb9' },
 ] as const;
 
 export const a1Faqs = [
