@@ -75,7 +75,7 @@ const advisors: Advisor[] = [
     name: 'Riya Kalra',
     initials: 'RK',
     badge: 'Program guidance',
-    meta: 'Frenchify team · 30 min video call',
+    meta: 'Frenchify team · 25 min video call',
     description:
       'Talk through your French level, exam goals and timeline with Riya to find the right Frenchify program.',
     price: 'CAD $10',
