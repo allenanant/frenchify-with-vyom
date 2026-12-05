@@ -620,10 +620,10 @@ export default function WebinarQuizTab({ onError }: { onError: (text: string) =>
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1500px] border-collapse text-[13px]">
+                <table data-quiz-answers className="w-full min-w-max border-collapse text-[13px]">
                   <thead>
                     <tr className="border-b border-gray-200 bg-gray-50 text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                      {th('time', 'Time (IST)')}
+                      {th('time', 'Time (IST)', 'sticky left-0 z-10 bg-gray-50 shadow-[1px_0_0_#e5e7eb]')}
                       {th('name', 'Name')}
                       {th('email', 'Email')}
                       {th('phone', 'Phone')}
@@ -637,9 +637,12 @@ export default function WebinarQuizTab({ onError }: { onError: (text: string) =>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 align-top">
-                    {pageRows.map((r) => (
-                      <tr key={r.id} className={r.test ? 'bg-amber-50/60' : newIds.has(r.id) ? 'bg-green-50/70' : 'hover:bg-gray-50'}>
-                        <td className="whitespace-nowrap px-3 py-2.5 text-gray-700" title={istDateTime(r.created_at, true)}>
+                    {pageRows.map((r) => {
+                      // The sticky time cell needs a solid colour, so it takes the row's colour.
+                      const rowBg = r.test ? 'bg-amber-50' : newIds.has(r.id) ? 'bg-green-50' : 'bg-white';
+                      return (
+                      <tr key={r.id} className={rowBg}>
+                        <td className={`sticky left-0 z-[1] whitespace-nowrap px-3 py-2.5 text-gray-700 shadow-[1px_0_0_#e5e7eb] ${rowBg}`} title={istDateTime(r.created_at, true)}>
                           {istDateTime(r.created_at)}
                           <div className="mt-0.5 flex flex-wrap gap-1">
                             {newIds.has(r.id) && <span className="rounded bg-green-600 px-1 text-[10px] font-bold text-white">NEW</span>}
@@ -668,7 +671,7 @@ export default function WebinarQuizTab({ onError }: { onError: (text: string) =>
                         {QUIZ_QUESTIONS.map((q) => {
                           const c = answerCell(r, q.id);
                           return (
-                            <td key={q.id} className={`max-w-[190px] px-3 py-2.5 ${c.notAsked ? 'text-gray-400' : 'text-gray-800'}`} title={c.full}>
+                            <td key={q.id} className={`whitespace-nowrap px-3 py-2.5 ${c.notAsked ? 'text-gray-400' : 'text-gray-800'}`} title={c.full}>
                               {c.short}
                             </td>
                           );
@@ -690,10 +693,10 @@ export default function WebinarQuizTab({ onError }: { onError: (text: string) =>
                           )}
                         </td>
                         <td className="whitespace-nowrap px-3 py-2.5 text-gray-700">{r.platform}</td>
-                        <td className="max-w-[200px] px-3 py-2.5 text-xs text-gray-700" title={adCampaign(r)}>
+                        <td className="whitespace-nowrap px-3 py-2.5 text-xs text-gray-700" title={adCampaign(r)}>
                           {adCampaign(r) || <span className="text-gray-400">–</span>}
                         </td>
-                        <td className="max-w-[200px] px-3 py-2.5 text-xs text-gray-700" title={[adName(r), adSet(r) && `Ad set: ${adSet(r)}`, adId(r) && `Ad ID: ${adId(r)}`].filter(Boolean).join('\n')}>
+                        <td className="whitespace-nowrap px-3 py-2.5 text-xs text-gray-700" title={[adName(r), adSet(r) && `Ad set: ${adSet(r)}`, adId(r) && `Ad ID: ${adId(r)}`].filter(Boolean).join('\n')}>
                           {adName(r) || <span className="text-gray-400">–</span>}
                           {adSet(r) && <div className="text-[11px] text-gray-400">Ad set: {adSet(r)}</div>}
                         </td>
@@ -701,7 +704,8 @@ export default function WebinarQuizTab({ onError }: { onError: (text: string) =>
                           {ghlLabel(r)}
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
