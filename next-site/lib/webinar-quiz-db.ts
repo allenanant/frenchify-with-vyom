@@ -222,10 +222,22 @@ export async function quizRowsAwaitingGhl(limit = 5) {
   return rows.map((r) => r.id);
 }
 
-export async function listQuizRows(limit = 1000) {
+/** Most rows the admin page loads in one go (about a year of ads at today's rate). */
+export const ADMIN_QUIZ_ROW_LIMIT = 5000;
+
+export type AdminQuizDbRow = Omit<QuizRow, 'token' | 'ghl_contact_id' | 'ghl_attempts' | 'updated_at'>;
+
+/**
+ * Website Admin → Quiz answers. Newest first, read live on every request.
+ * The browser token is left out on purpose: it is the key that lets a browser
+ * write to its own row, and the admin page has no use for it.
+ */
+export async function listQuizRows(limit = ADMIN_QUIZ_ROW_LIMIT) {
   await ensureQuizSchema();
   return (await sql`
-    SELECT * FROM webinar_quiz_responses
+    SELECT id, answers, goal, level, permit, learning, exam, quiz_completed_at, registered_at,
+           first_name, last_name, email, phone, ghl_status, ghl_last_error, tracking, is_test, created_at
+    FROM webinar_quiz_responses
     ORDER BY created_at DESC
-    LIMIT ${limit}`) as unknown as QuizRow[];
+    LIMIT ${limit}`) as unknown as AdminQuizDbRow[];
 }

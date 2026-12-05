@@ -35,6 +35,8 @@ export default function AdminShell({ userName, isAdmin, announcements, wall, web
       setTab(q);
     } else if ((q === 'reviews' || q === 'quiz') && isAdmin) {
       setTab(q);
+    } else if (q === 'quiz-answers' && isAdmin) {
+      setTab('quiz');
     }
   }, [isAdmin]);
 
@@ -58,7 +60,8 @@ export default function AdminShell({ userName, isAdmin, announcements, wall, web
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6">
-      <div className="mx-auto w-full max-w-5xl">
+      {/* The quiz answers table has many columns, so that tab gets more room. */}
+      <div className={`mx-auto w-full ${tab === 'quiz' ? 'max-w-7xl' : 'max-w-5xl'}`}>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl font-bold text-brand-ink">Website Admin</h1>
@@ -115,7 +118,7 @@ export default function AdminShell({ userName, isAdmin, announcements, wall, web
           )}
           {isAdmin && (
             <button className={tabBtn(tab === 'quiz')} onClick={() => setTab('quiz')}>
-              <ListChecks className="h-4 w-4 sm:h-5 sm:w-5" /> Quiz
+              <ListChecks className="h-4 w-4 sm:h-5 sm:w-5" /> Quiz answers
             </button>
           )}
         </div>
