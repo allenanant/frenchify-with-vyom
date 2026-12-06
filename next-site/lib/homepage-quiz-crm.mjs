@@ -46,7 +46,7 @@ export function validateHomepageQuiz(body) {
       marker,
       body: [
         marker, 'Source: Frenchify website', 'Received (UTC): ' + new Date().toISOString(),
-        'Name provided: ' + name, 'Phone provided: ' + phone,
+        'Name provided: ' + name, 'Email provided: ' + email, 'Phone provided: ' + phone,
         ...fields.map(([label,value])=>label+': '+value),
         'Permission for submission follow-up: Yes (homepage quiz, 2026-12-05-v1). ' + FOLLOWUP_CONSENT,
         'Optional program updates preference: ' + contactPreference,
@@ -98,11 +98,19 @@ export async function syncHomepageQuiz(lead, token, fetchImpl = fetch) {
     if (!response.ok) throw new Error(operation + ' (' + response.status + ')');
     return response.json().catch(()=>({}));
   }
-  const found = await request('/contacts/upsert', 'contact resolution', {
-    method: 'POST', body: { locationId: LOCATION, email: lead.email },
-  });
+  const hasEmail = value => typeof value === 'string' && value.trim().toLowerCase() === lead.email;
+  const isExactMatch = contact => contact?.id && contact.locationId === LOCATION &&
+    (hasEmail(contact.email) || contact.additionalEmails?.some(item => hasEmail(item.email)));
+  const lookup = await request('/contacts/lookup?' + new URLSearchParams({locationId: LOCATION, email: lead.email, limit: '2'}), 'email lookup', {version:'v3'});
+  if (!Array.isArray(lookup.contacts) || lookup.contacts.length > 1 || lookup.nextCursor) {
+    throw new Error('ambiguous email match');
+  }
+  const found = lookup.contacts.length ? {contact:lookup.contacts[0], new:false} :
+    await request('/contacts/upsert', 'contact resolution', {
+      method:'POST', body:{locationId:LOCATION, email:lead.email},
+    });
   const contact = found.contact;
-  if (!contact?.id || contact.locationId !== LOCATION || contact.email?.trim().toLowerCase() !== lead.email) {
+  if (!isExactMatch(contact)) {
     throw new Error('unexpected contact match');
   }
 

@@ -25,15 +25,16 @@ test('migration stores original choices without backdating new consent',()=>{
   assert.match(archive.notes[0].body,/No messages requested/);
 });
 
-test('existing email match preserves names, numbers, owner and tags and appends missing notes only',async()=>{
+test('exact match on a secondary email preserves existing identity, preferences, and notes',async()=>{
   const lead=validateHomepageQuiz({...fixture,submissionConsent:true});
   const urls=[];
   const result = await syncHomepageQuiz(lead,'token',async(url,params)=>{
     const path=new URL(url).pathname;
     urls.push(path);
-    if (path==='/contacts/upsert') {
-      assert.deepEqual(JSON.parse(params.body),{locationId,email:fixture.email});
-      return Response.json({contact:{id:'abc',locationId,email:fixture.email,firstName:'Existing name',phone:'+10000000000',tags:['student']},new:false});
+    if (path==='/contacts/lookup') {
+      assert.equal(new URL(url).searchParams.get('email'),fixture.email);
+      assert.equal(new URL(url).searchParams.get('locationId'),locationId);
+      return Response.json({contacts:[{id:'abc',locationId,email:'other@example.com',additionalEmails:[{email:fixture.email}],firstName:'Existing name',phone:'+10000000000',tags:['student']}]});
     }
     if (path.endsWith('/notes')) {
       assert.equal(params.method,'GET');
@@ -43,5 +44,15 @@ test('existing email match preserves names, numbers, owner and tags and appends 
     return Response.json({});
   });
   assert.deepEqual(result,{created:false,appended:0});
-  assert.deepEqual(urls,['/contacts/upsert','/contacts/abc/notes','/contacts/abc/tags']);
+  assert.deepEqual(urls,['/contacts/lookup','/contacts/abc/notes','/contacts/abc/tags']);
+});
+
+test('never saves to an ambiguous match',async()=>{
+  const lead=validateHomepageQuiz({...fixture,submissionConsent:true});
+  const urls=[];
+  await assert.rejects(syncHomepageQuiz(lead,'token',async(url)=>{
+    urls.push(new URL(url).pathname);
+    return Response.json({contacts:[{id:'a'},{id:'b'}]});
+  }), /ambiguous email match/);
+  assert.deepEqual(urls,['/contacts/lookup']);
 });
