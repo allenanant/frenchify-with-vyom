@@ -56,26 +56,6 @@ export function validateHomepageQuiz(body) {
   };
 }
 
-/** Signed archival inputs retain the original wording, timestamps, and preferences. */
-export function validateHomepageQuizArchive(body) {
-  if (!body || typeof body !== 'object') return null;
-  const email = text(body.email, 254).toLowerCase();
-  const name = text(body.name, 160).replace(/\s+/g, ' ');
-  const phone = phoneForContact(text(body.phone, 65));
-  if (!emailPattern.test(email) || !name || !Array.isArray(body.notes) || !body.notes.length || body.notes.length > 30) return null;
-  const ids = new Set();
-  const notes = [];
-  for (const item of body.notes) {
-    const id = text(item?.id, 32);
-    const content = text(item?.body, 3600);
-    if (!/^[a-f0-9]{24}$/.test(id) || !content || ids.has(id)) return null;
-    ids.add(id);
-    const marker = 'Homepage quiz Jotform reference: ' + id;
-    notes.push({ marker, body: [marker, 'Source: Original Jotform export', 'The newer required follow-up checkbox was not in use. Retain the original preference below.', ...content.split(/\r?\n/)].map(escape).join('<br>') });
-  }
-  return { email, name, phone, notes };
-}
-
 /**
  * Resolve by email alone, never by phone (which may be shared). Only fill
  * empty identity fields; leave existing source, owner, DND, and tags intact.
