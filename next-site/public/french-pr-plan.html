@@ -289,7 +289,8 @@ ol.steps li:before{background:linear-gradient(145deg,#FFE680,#E39B0C);color:#3B2
 
   <div class="q" id="gate" style="display:none">
     <div class="prog"><div class="track"><i style="width:100%"></i></div><div class="pl"><span>LAST STEP</span><span>100% complete</span></div></div>
-    <h2>Where should we send your personalized French plan?</h2>
+    <h2>Add your details to see your personalized French plan</h2>
+    <p class="hint">Your plan will appear on this page after you submit.</p>
     <form id="gform" novalidate>
       <div class="fld"><label for="fname">FULL NAME</label><input id="fname" name="name" type="text" autocomplete="name" placeholder="First and last name"></div>
       <div class="fld"><label for="femail">EMAIL</label><input id="femail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></div>
@@ -298,10 +299,11 @@ ol.steps li:before{background:linear-gradient(145deg,#FFE680,#E39B0C);color:#3B2
         <span>I agree that Frenchify with Vyom may contact me by email or phone about this submission and my French learning request. <strong>(Required)</strong></span>
       </label>
       <div class="website-field" aria-hidden="true"><label for="fweb">Leave blank</label><input id="fweb" name="website" tabindex="-1" autocomplete="off"></div>
-      <div class="fld"><p class="qlab">Would you like to receive Frenchify program information and offers? (optional)</p>
-        <div class="opts" id="cpref"></div></div>
+      <label class="submission-consent"><input id="fupdates" name="emailUpdates" type="checkbox">
+        <span>Email me occasional Frenchify program updates and offers. <strong>(Optional)</strong></span>
+      </label>
       <p class="err" id="gerr" role="alert"></p>
-      <p class="consent">Program updates and offers are optional; your choice doesn’t affect your results. You can unsubscribe at any time. <a href="https://frenchifywithvyom.com/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></p>
+      <p class="consent">Email updates are optional and don’t affect your results. You can unsubscribe at any time. <a href="https://frenchifywithvyom.com/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></p>
       <div class="nav"><button type="button" class="back" id="gback" style="visibility:visible">&larr; Back</button><button type="submit" class="next" id="gnext">Show my French plan &rarr;</button></div>
     </form>
   </div>
@@ -332,7 +334,6 @@ var A2_TEST="https://learn.frenchifywithvyom.com/l/0cbde9620f";
 var A1_TEST="";  /* paste your A1 test link here; until then the button emails us */
 var CALL="https://frenchifywithvyom.com/book-a-meet/";
 var lead={name:"",email:"",phone:"",pref:""};
-var PREFS=["Yes, by email","Yes, by text or WhatsApp","Yes, by email and text or WhatsApp"];
 function mail(subject){
  var L=["Hi Frenchify team,","","I’m getting in touch about: "+subject+".","","Name: "+lead.name,"Email: "+lead.email,"Phone: "+(lead.phone||"-")];
  if(P){L.push("","Goal: "+P.gl,"Level: "+P.lt);if(P.wpl)L.push("Work permit: "+P.wpl);L.push("Learning style: "+P.ml,"Exam: "+P.ex,"Recommended path: "+P.title,"Offer shown: "+P.offerText,"Contact preference: "+lead.pref)}
@@ -372,7 +373,7 @@ var Q=[
  {q:"Have you taken an exam yet?",hint:"Choose the one that fits you best.",o:["No, not yet","Yes, TEF Canada","Yes, TCF Canada","I have booked my exam"]}
 ];
 var LV=["begin","a1","a2weak","a2ok","b2","unsure"];
-var ans=[],cur=0,P=null,prefIdx=-1,pendingKey="",pendingId="",sending=false;
+var ans=[],cur=0,P=null,pendingKey="",pendingId="",sending=false;
 var opts=document.getElementById("opts"),res=document.getElementById("result"),nextB=document.getElementById("next"),backB=document.getElementById("back"),qwrap=document.getElementById("qwrap"),gate=document.getElementById("gate");
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function link(c,alt){var u=go(c[1]);return '<a class="btn'+(alt?' alt':'')+'" href="'+esc(u)+'"'+(/^https?:/.test(u)?' target="_blank" rel="noopener"':'')+'>'+esc(c[0])+'</a>'}
@@ -402,13 +403,6 @@ nextB.onclick=function(){if(nextB.disabled)return;if(cur<seq().length-1){cur++;r
 backB.onclick=function(){if(cur>0){cur--;render()}};
 
 /* gate */
-var cpref=document.getElementById("cpref");
-PREFS.forEach(function(t,i){
- var b=document.createElement("button");b.type="button";b.className="opt";b.setAttribute("aria-pressed","false");
- b.innerHTML='<span class="dot"></span><span></span>';b.lastChild.textContent=t;
- b.onclick=function(){var was=prefIdx===i;prefIdx=was?-1:i;[].forEach.call(cpref.children,function(x){x.setAttribute("aria-pressed","false")});if(!was)b.setAttribute("aria-pressed","true");document.getElementById("gerr").textContent=""};
- cpref.appendChild(b);
-});
 function showGate(){qwrap.style.display="none";gate.style.display="";toTop()}
 document.getElementById("gback").onclick=function(){gate.style.display="none";qwrap.style.display="";render();toTop()};
 function bad(id,msg){var e=document.getElementById(id);e.classList.add("bad");document.getElementById("gerr").textContent=msg;try{e.focus()}catch(x){}return false}
@@ -422,7 +416,7 @@ document.getElementById("gform").onsubmit=async function(ev){
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return bad("femail","Please enter a valid email address.");
  if(phone.replace(/\D/g,"").length<7)return bad("fphone","Please enter a valid phone number.");
  if(!document.getElementById("fconsent").checked)return bad("fconsent","Please confirm we can follow up about this submission.");
- var info={name:name,email:email,phone:phone,pref:prefIdx<0?"No messages requested":PREFS[prefIdx]};
+ var info={name:name,email:email,phone:phone,pref:document.getElementById("fupdates").checked?"Yes, by email":"No messages requested"};
  var p=plan(),form=this,submit=document.getElementById("gnext"),goBack=document.getElementById("gback");
  sending=true;submit.disabled=true;goBack.disabled=true;form.setAttribute("aria-busy","true");
  document.getElementById("gerr").textContent="";

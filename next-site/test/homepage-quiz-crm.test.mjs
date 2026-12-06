@@ -19,6 +19,20 @@ test('follow-up consent is required, with optional program messages recorded sep
   assert.match(out.notes[0].body,/A1 &gt; A2/);
 });
 
+test('records only the optional email opt-in as a supported preference',()=>{
+  const optedIn=validateHomepageQuiz({...fixture,submissionConsent:true,contactPreference:'Yes, by email'});
+  assert.match(optedIn.notes[0].body,/Optional program updates preference: Yes, by email/);
+  assert.equal(validateHomepageQuiz({...fixture,submissionConsent:true,contactPreference:'Yes, by SMS'}),null);
+});
+
+test('visitors with the old page open keep their results without a new email opt-in',()=>{
+  for (const contactPreference of ['Yes, by text or WhatsApp', 'Yes, by email and text or WhatsApp']) {
+    const out=validateHomepageQuiz({...fixture,submissionConsent:true,contactPreference});
+    assert.match(out.notes[0].body,/Optional program updates preference: No messages requested/);
+    assert.ok(out.notes[0].body.includes('Original selection from an older quiz page: ' + contactPreference));
+  }
+});
+
 test('exact match on a secondary email preserves existing identity, preferences, and notes',async()=>{
   const lead=validateHomepageQuiz({...fixture,submissionConsent:true});
   const urls=[];

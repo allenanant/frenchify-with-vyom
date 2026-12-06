@@ -3,9 +3,10 @@ const LOCATION = 'cmjlzerv4DUDyZFj6PYO';
 export const HOMEPAGE_QUIZ_TAG = 'homepage quiz';
 export const FOLLOWUP_CONSENT = 'I agree that Frenchify with Vyom may contact me by email or phone about this submission and my French learning request.';
 
-const contactPreferences = new Set([
-  'No messages requested',
-  'Yes, by email',
+const contactPreferences = new Set(['No messages requested', 'Yes, by email']);
+// Let visitors with the old form already open finish without granting a new
+// email opt-in from a bundled selection or changing any existing CRM settings.
+const retiredContactPreferences = new Set([
   'Yes, by text or WhatsApp',
   'Yes, by email and text or WhatsApp',
 ]);
@@ -28,7 +29,9 @@ export function validateHomepageQuiz(body) {
   const email = text(body.email, 254).toLowerCase();
   const phone = text(body.phone, 65);
   const id = text(body.id, 36);
-  const contactPreference = text(body.contactPreference, 100);
+  const selection = text(body.contactPreference, 100);
+  const retiredSelection = retiredContactPreferences.has(selection);
+  const contactPreference = retiredSelection ? 'No messages requested' : selection;
   if (name.length < 3 || !emailPattern.test(email) || phone.replace(/\D/g,'').length < 7 ||
       !/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(id) ||
       !contactPreferences.has(contactPreference)) return null;
@@ -50,6 +53,7 @@ export function validateHomepageQuiz(body) {
         ...fields.map(([label,value])=>label+': '+value),
         'Permission for submission follow-up: Yes (homepage quiz, 2026-12-05-v1). ' + FOLLOWUP_CONSENT,
         'Optional program updates preference: ' + contactPreference,
+        ...(retiredSelection ? ['Original selection from an older quiz page: ' + selection + '. This selection did not create a new email opt-in or send a message.'] : []),
         'This tag identifies the quiz source only. Use the recorded preference and existing communication settings before contacting.',
       ].map(escape).join('<br>'),
     }],
