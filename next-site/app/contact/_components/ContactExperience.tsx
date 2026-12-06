@@ -61,7 +61,6 @@ type Advisor = {
   description: string;
   originalPrice?: string;
   price: string;
-  offerNote?: string;
   button: string;
   href: string;
   imageSrc?: string;
@@ -79,7 +78,8 @@ const advisors: Advisor[] = [
     meta: 'Frenchify team · 25 min video call',
     description:
       'Talk through your French level, exam goals and timeline with Riya to find the right Frenchify program.',
-    price: 'CAD $10',
+    originalPrice: '$10',
+    price: 'CAD $1.99',
     button: 'Book with Riya',
     href: links.riya,
     imageSrc: approvedPortraits.riya,
@@ -302,7 +302,6 @@ function AdvisorCard({ advisor }: { advisor: Advisor }) {
         )}
         <span className="font-display text-2xl font-extrabold text-[#121a31]">{advisor.price}</span>
       </div>
-      {advisor.offerNote && <p className="mt-1 text-sm text-[#4f5872]">{advisor.offerNote}</p>}
       <ExternalCta
         href={advisor.href}
         amber={advisor.recommended}
@@ -364,7 +363,7 @@ function FaqAccordion() {
   );
 }
 
-export default function ContactExperience({ riyaOfferActive }: { riyaOfferActive: boolean }) {
+export default function ContactExperience() {
   const [joinOpen, setJoinOpen] = useState(false);
 
   return (
@@ -579,18 +578,7 @@ export default function ContactExperience({ riyaOfferActive }: { riyaOfferActive
           <div className="mt-10 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
             {advisors.map((advisor, index) => (
               <Reveal key={advisor.name} delay={index * 0.06} className="h-full">
-                <AdvisorCard
-                  advisor={
-                    advisor.href === links.riya && riyaOfferActive
-                      ? {
-                          ...advisor,
-                          originalPrice: advisor.price,
-                          price: 'CAD $0',
-                          offerNote: 'Use code RIYAFREE at booking through December 10.',
-                        }
-                      : advisor
-                  }
-                />
+                <AdvisorCard advisor={advisor} />
               </Reveal>
             ))}
           </div>
