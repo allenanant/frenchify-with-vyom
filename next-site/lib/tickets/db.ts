@@ -245,6 +245,7 @@ export type NewTicket = {
   description: string;
   ip_hash?: string | null;
   source_key?: string | null;
+  opening_consent?: string | null;
 };
 
 export type NewAttachment = {
@@ -337,7 +338,7 @@ export async function createTicket(
       INSERT INTO support_events (ticket_id, type, body)
       SELECT id, 'created',
              CASE WHEN ${input.source_key ?? null}::text IS NULL
-               THEN 'Ticket raised by the student through the support form.'
+               THEN CONCAT_WS(' ', 'Ticket raised by the student through the support form.', ${input.opening_consent ?? null}::text)
                ELSE 'Ticket raised by the visitor through the website chatbot.'
              END
         FROM ins

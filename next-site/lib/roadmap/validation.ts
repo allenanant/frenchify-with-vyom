@@ -36,6 +36,7 @@ function isOption<K extends keyof typeof OPTIONS>(key: K, value: string) {
 export function validateRoadmapSubmission(body: unknown): ValidationResult {
   if (!body || typeof body !== 'object') return { ok: false, error: 'Please complete the form.' };
   const raw = body as Record<string, unknown>;
+  if (raw.submissionConsent !== true) return { ok: false, error: 'Please confirm that we may follow up about your roadmap request.' };
   const fullName = clean(raw.fullName, 80);
   const email = clean(raw.email, 180).toLowerCase();
   const phone = clean(raw.phone, 30);

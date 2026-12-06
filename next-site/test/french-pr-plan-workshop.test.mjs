@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const html = readFileSync(new URL('../public/french-pr-plan.html', import.meta.url), 'utf8');
 const workshop = html.match(/<template id="workshop-template">([\s\S]*?)<\/template>/)?.[1];
-const resultsCode = html.slice(html.indexOf('function finish(p){'), html.indexOf('/* save the lead (Jotform'));
+const resultsCode = html.slice(html.indexOf('function finish(p){'), html.indexOf('async function save(p,info)'));
 const offerCode = html.slice(html.indexOf('var OFFER_END ='), html.indexOf('function finish(p){'));
 
 test('November coupons expire at midnight Eastern, not the quiz or the recommended courses', () => {

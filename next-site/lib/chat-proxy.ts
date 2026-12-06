@@ -15,6 +15,11 @@ export async function proxyChat(request: NextRequest, endpoint: 'sessions' | 'me
   if (Buffer.byteLength(raw) > 50_000) {
     return NextResponse.json({ error: 'That request is too large.' }, { status: 413 });
   }
+  if (endpoint === 'sessions') {
+    let consent = false;
+    try { consent = JSON.parse(raw)?.submissionConsent === true; } catch { /* handled below */ }
+    if (!consent) return NextResponse.json({ error: 'Please confirm that we can follow up about this enquiry.' }, { status: 400 });
+  }
 
   try {
     const target = new URL(`/v1/${endpoint}`, base);

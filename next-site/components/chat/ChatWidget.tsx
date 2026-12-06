@@ -2,6 +2,8 @@
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import SubmissionFollowupConsent from '@/components/SubmissionFollowupConsent';
+import { CHAT_FOLLOWUP, FOLLOWUP_FIELD } from '@/lib/requests-consent';
 import {
   ArrowUp,
   ExternalLink,
@@ -122,6 +124,7 @@ export default function ChatWidget() {
         name: form.get('name'),
         email: form.get('email'),
         phone: form.get('phone'),
+        submissionConsent: form.get(FOLLOWUP_FIELD) === 'on',
       });
       setToken(data.sessionToken);
       setMessages([{ role: 'assistant', text: data.greeting }]);
@@ -306,6 +309,7 @@ export default function ChatWidget() {
                     Include your country code, such as +1 for Canada or +91 for India.
                   </span>
                 </label>
+                <SubmissionFollowupConsent copy={CHAT_FOLLOWUP} />
                 <p className="text-xs leading-5 text-gray-500">
                   Frenchify will save your contact details to help with your enquiry and follow up.
                   A support ticket is created only when you ask.{' '}

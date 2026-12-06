@@ -114,6 +114,11 @@ ol.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;
 .err{color:#A32A1E;font-size:15px;font-weight:600;margin-top:10px;min-height:0}
 .consent{color:var(--mut);font-size:14px;margin-top:14px}
 .consent a{color:var(--brown);font-weight:600}
+.submission-consent{display:flex;align-items:flex-start;gap:9px;margin-top:16px;font-size:14px;color:var(--ink);cursor:pointer}
+.submission-consent input{flex:0 0 auto;width:18px;height:18px;margin-top:2px;accent-color:var(--brown)}
+.submission-consent input:focus-visible{outline:2px solid var(--gold3);outline-offset:3px}
+.submission-consent input.bad{outline:2px solid #a4262c}
+.website-field{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 /* payment */
 .pay{margin-top:20px;padding:16px 18px;border-radius:18px;background:#FFF6DA;border:1px solid #F0D58A}
 .pay small{display:block;font-weight:700;font-size:12px;letter-spacing:.18em;color:var(--brown)}
@@ -289,14 +294,17 @@ ol.steps li:before{background:linear-gradient(145deg,#FFE680,#E39B0C);color:#3B2
       <div class="fld"><label for="fname">FULL NAME</label><input id="fname" name="name" type="text" autocomplete="name" placeholder="First and last name"></div>
       <div class="fld"><label for="femail">EMAIL</label><input id="femail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></div>
       <div class="fld"><label for="fphone">PHONE</label><input id="fphone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 416 555 0123"></div>
+      <label class="submission-consent"><input id="fconsent" type="checkbox" required>
+        <span>I agree that Frenchify with Vyom may contact me by email or phone about this submission and my French learning request. <strong>(Required)</strong></span>
+      </label>
+      <div class="website-field" aria-hidden="true"><label for="fweb">Leave blank</label><input id="fweb" name="website" tabindex="-1" autocomplete="off"></div>
       <div class="fld"><p class="qlab">Would you like to receive Frenchify program information and offers? (optional)</p>
         <div class="opts" id="cpref"></div></div>
       <p class="err" id="gerr" role="alert"></p>
-      <p class="consent">If you choose to receive messages, we only contact you about Frenchify. You can say stop at any time. <a href="https://frenchifywithvyom.com/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></p>
+      <p class="consent">Program updates and offers are optional; your choice doesn’t affect your results. You can unsubscribe at any time. <a href="https://frenchifywithvyom.com/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></p>
       <div class="nav"><button type="button" class="back" id="gback" style="visibility:visible">&larr; Back</button><button type="submit" class="next" id="gnext">Show my French plan &rarr;</button></div>
     </form>
   </div>
-  <iframe name="jfsink" title="" style="display:none;width:0;height:0;border:0"></iframe>
 
   <div id="result" aria-live="polite"></div>
   <template id="workshop-template">
@@ -323,8 +331,6 @@ var PAY="frenchifyfee@gmail.com";
 var A2_TEST="https://learn.frenchifywithvyom.com/l/0cbde9620f";
 var A1_TEST="";  /* paste your A1 test link here; until then the button emails us */
 var CALL="https://frenchifywithvyom.com/book-a-meet/";
-var JF_ID="263286055767064";   /* Jotform lead form */
-var LEAD_WEBHOOK="";           /* optional: paste a GoHighLevel webhook URL to also send each lead there */
 var lead={name:"",email:"",phone:"",pref:""};
 var PREFS=["Yes, by email","Yes, by text or WhatsApp","Yes, by email and text or WhatsApp"];
 function mail(subject){
@@ -366,7 +372,7 @@ var Q=[
  {q:"Have you taken an exam yet?",hint:"Choose the one that fits you best.",o:["No, not yet","Yes, TEF Canada","Yes, TCF Canada","I have booked my exam"]}
 ];
 var LV=["begin","a1","a2weak","a2ok","b2","unsure"];
-var ans=[],cur=0,P=null,sentKey="",prefIdx=-1;
+var ans=[],cur=0,P=null,prefIdx=-1,pendingKey="",pendingId="",sending=false;
 var opts=document.getElementById("opts"),res=document.getElementById("result"),nextB=document.getElementById("next"),backB=document.getElementById("back"),qwrap=document.getElementById("qwrap"),gate=document.getElementById("gate");
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function link(c,alt){var u=go(c[1]);return '<a class="btn'+(alt?' alt':'')+'" href="'+esc(u)+'"'+(/^https?:/.test(u)?' target="_blank" rel="noopener"':'')+'>'+esc(c[0])+'</a>'}
@@ -406,16 +412,28 @@ PREFS.forEach(function(t,i){
 function showGate(){qwrap.style.display="none";gate.style.display="";toTop()}
 document.getElementById("gback").onclick=function(){gate.style.display="none";qwrap.style.display="";render();toTop()};
 function bad(id,msg){var e=document.getElementById(id);e.classList.add("bad");document.getElementById("gerr").textContent=msg;try{e.focus()}catch(x){}return false}
-["fname","femail","fphone"].forEach(function(i){document.getElementById(i).addEventListener("input",function(){this.classList.remove("bad");document.getElementById("gerr").textContent=""})});
-document.getElementById("gform").onsubmit=function(ev){
+["fname","femail","fphone","fconsent"].forEach(function(i){document.getElementById(i).addEventListener("input",function(){this.classList.remove("bad");document.getElementById("gerr").textContent=""})});
+document.getElementById("gform").onsubmit=async function(ev){
  ev.preventDefault();
- ["fname","femail","fphone"].forEach(function(i){document.getElementById(i).classList.remove("bad")});
+ if(sending)return;
+ ["fname","femail","fphone","fconsent"].forEach(function(i){document.getElementById(i).classList.remove("bad")});
  var name=document.getElementById("fname").value.trim().replace(/\s+/g," "),email=document.getElementById("femail").value.trim(),phone=document.getElementById("fphone").value.trim();
  if(name.split(" ").length<2||name.length<3)return bad("fname","Please enter your first and last name.");
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return bad("femail","Please enter a valid email address.");
  if(phone.replace(/\D/g,"").length<7)return bad("fphone","Please enter a valid phone number.");
- lead={name:name,email:email,phone:phone,pref:prefIdx<0?"No messages requested":PREFS[prefIdx]};
- P=plan();save(P);finish(P);
+ if(!document.getElementById("fconsent").checked)return bad("fconsent","Please confirm we can follow up about this submission.");
+ var info={name:name,email:email,phone:phone,pref:prefIdx<0?"No messages requested":PREFS[prefIdx]};
+ var p=plan(),form=this,submit=document.getElementById("gnext"),goBack=document.getElementById("gback");
+ sending=true;submit.disabled=true;goBack.disabled=true;form.setAttribute("aria-busy","true");
+ document.getElementById("gerr").textContent="";
+ try{
+  await save(p,info);
+  lead=info;P=p;finish(P);
+ }catch(e){
+  document.getElementById("gerr").textContent=e.message||"We couldn’t save your plan just now. Please try again.";
+ }finally{
+  sending=false;submit.disabled=false;goBack.disabled=false;form.removeAttribute("aria-busy");
+ }
 };
 
 function plan(){
@@ -509,22 +527,17 @@ function finish(p){
  });
  try{res.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}
 }
-/* save the lead (Jotform form; optional webhook). Never blocks the student from seeing the offer. */
-function save(p){
- var key=lead.email+"|"+p.key+"|"+prefIdx;
- if(key===sentKey)return;sentKey=key;
- var parts=lead.name.split(" "),first=parts[0],last=parts.slice(1).join(" ");
- var offer=p.offerText;
- var d={formID:JF_ID,simple_spc:JF_ID+"-"+JF_ID,website:"",
-  "q2_q2_fullname0[first]":first,"q2_q2_fullname0[last]":last,q3_q3_email1:lead.email,
-  q4_q4_textbox2:p.gl,q5_q5_textbox3:p.lt,q6_q6_textbox4:p.wpl||"Not asked",q7_q7_textbox5:p.ml,q8_q8_textbox6:p.ex,
-  q9_q9_textbox7:p.title,q10_q10_textbox8:offer,q12_phone:lead.phone,q13_contactPreference:lead.pref};
- try{
-  var f=document.createElement("form");f.method="POST";f.action="https://submit.jotform.com/submit/"+JF_ID;f.target="jfsink";f.style.display="none";
-  Object.keys(d).forEach(function(n){var i=document.createElement("input");i.type="hidden";i.name=n;i.value=d[n];f.appendChild(i)});
-  document.body.appendChild(f);f.submit();setTimeout(function(){f.remove()},5000);
- }catch(e){}
- if(LEAD_WEBHOOK){try{fetch(LEAD_WEBHOOK,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({name:lead.name,email:lead.email,phone:lead.phone,contactPreference:lead.pref,goal:p.gl,level:p.lt,workPermit:p.wpl||"",learningStyle:p.ml,exam:p.ex,recommended:p.title,offer:offer})})}catch(e){}}
+/* Save to the same-origin endpoint before showing results. Retry with the same ID. */
+async function save(p,info){
+ var d={name:info.name,email:info.email,phone:info.phone,contactPreference:info.pref,
+  goal:p.gl,level:p.lt,workPermit:p.wpl||"Not asked",learningStyle:p.ml,exam:p.ex,recommended:p.title,
+  offer:p.offerText,submissionConsent:true,website:document.getElementById("fweb").value};
+ var key=JSON.stringify(d);
+ if(key!==pendingKey){pendingId=crypto.randomUUID();pendingKey=key}
+ d.id=pendingId;
+ var response=await fetch("/api/homepage-quiz/",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d)});
+ var out=await response.json().catch(function(){return {}});
+ if(!response.ok||out.ok!==true)throw new Error(out.error||"We couldn’t save your plan just now. Please try again.");
 }
 
 render();

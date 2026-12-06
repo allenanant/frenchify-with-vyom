@@ -3,6 +3,7 @@ import 'server-only';
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless';
 import type { FrenchPlanAnswers, FrenchPlanRecommendation } from '@/lib/french-plan';
 import type { RoadmapSubmission } from './validation';
+import { FOLLOWUP_VERSION } from '@/lib/requests-consent';
 
 let client: NeonQueryFunction<false, false> | null = null;
 
@@ -87,6 +88,12 @@ export function ensureRoadmapSchema(): Promise<void> {
         )`;
 
       await sql`CREATE INDEX IF NOT EXISTS idx_roadmap_sessions_account ON roadmap_sessions(account_id)`;
+      const followupColumns = await sql`SELECT column_name FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'roadmap_accounts'
+        AND column_name IN ('followup_consent_at','followup_consent_version')`;
+      if (followupColumns.length < 2) await sql`ALTER TABLE roadmap_accounts
+        ADD COLUMN IF NOT EXISTS followup_consent_at TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS followup_consent_version TEXT`;
       await sql`CREATE INDEX IF NOT EXISTS idx_roadmap_sessions_expiry ON roadmap_sessions(expires_at)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_roadmap_accounts_crm ON roadmap_accounts(ghl_status, ghl_last_attempt_at)`;
     })().catch((error) => {
@@ -116,14 +123,14 @@ export async function createAccount(
       email, full_name, phone, country_timezone, password_hash,
       marketing_consent, marketing_consent_at, marketing_consent_version,
       marketing_consent_text, marketing_consent_ip_hash,
-      latest_answers, recommended_program
+      latest_answers, recommended_program, followup_consent_at, followup_consent_version
     ) VALUES (
       ${input.email}, ${input.fullName}, ${input.phone}, ${input.countryTimezone}, ${passwordHash},
       ${input.marketingConsent}, CASE WHEN ${input.marketingConsent} THEN NOW() ELSE NULL END,
       CASE WHEN ${input.marketingConsent} THEN ${consent.version} ELSE NULL END,
       CASE WHEN ${input.marketingConsent} THEN ${consent.text} ELSE NULL END,
       CASE WHEN ${input.marketingConsent} THEN ${consent.ipHash} ELSE NULL END,
-      ${answers}::jsonb, ${recommendation.recommendedProgram}
+      ${answers}::jsonb, ${recommendation.recommendedProgram}, NOW(), ${FOLLOWUP_VERSION}
     )
     ON CONFLICT (email) DO NOTHING
     RETURNING *`) as unknown as RoadmapAccount[];
@@ -149,6 +156,8 @@ export async function updateAccountPlan(
       country_timezone = ${input.countryTimezone},
       latest_answers = ${answers}::jsonb,
       recommended_program = ${recommendation.recommendedProgram},
+      followup_consent_at = NOW(),
+      followup_consent_version = ${FOLLOWUP_VERSION},
       marketing_consent = marketing_consent OR ${input.marketingConsent},
       marketing_consent_at = CASE
         WHEN ${input.marketingConsent} AND NOT marketing_consent THEN NOW()

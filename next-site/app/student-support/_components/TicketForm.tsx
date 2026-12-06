@@ -3,6 +3,8 @@
 import { useActionState, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { submitTicket, type FormState } from '@/lib/tickets/actions';
+import SubmissionFollowupConsent from '@/components/SubmissionFollowupConsent';
+import { SUPPORT_FOLLOWUP } from '@/lib/requests-consent';
 import {
   MAX_IMAGES, MAX_IMAGE_BYTES, MAX_IMAGE_EDGE, IMAGE_QUALITY,
 } from '@/lib/tickets/constants';
@@ -347,6 +349,7 @@ export default function TicketForm({ categories }: { categories: readonly string
 
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" />
 
+      <SubmissionFollowupConsent copy={SUPPORT_FOLLOWUP} />
       <SubmitButton blocked={working} />
     </form>
   );

@@ -27,6 +27,8 @@ import {
   getRecommendedFrenchPlan,
 } from '@/lib/french-plan';
 import { MARKETING_CONSENT_COPY } from '@/lib/roadmap/constants';
+import SubmissionFollowupConsent from '@/components/SubmissionFollowupConsent';
+import { ROADMAP_FOLLOWUP } from '@/lib/requests-consent';
 
 type AnswerKey = Exclude<
   keyof FrenchPlanAnswers,
@@ -167,6 +169,7 @@ type ContactDetails = {
   password: string;
   passwordConfirmation: string;
   marketingConsent: boolean;
+  submissionConsent: boolean;
 };
 
 const EMPTY_CONTACT: ContactDetails = {
@@ -177,6 +180,7 @@ const EMPTY_CONTACT: ContactDetails = {
   password: '',
   passwordConfirmation: '',
   marketingConsent: false,
+  submissionConsent: false,
 };
 
 type View = 'quiz' | 'contact' | 'result';
@@ -553,7 +557,14 @@ export default function PersonalizedFrenchPlanQuiz() {
                   ))}
                 </div>
 
-                <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-[#dfe5ec] bg-white p-4 transition hover:border-blue-200">
+                <div className="mt-6">
+                  <SubmissionFollowupConsent
+                    copy={ROADMAP_FOLLOWUP}
+                    checked={contact.submissionConsent}
+                    onChange={(submissionConsent) => setContact((current) => ({ ...current, submissionConsent }))}
+                  />
+                </div>
+                <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl border border-[#dfe5ec] bg-white p-4 transition hover:border-blue-200">
                   <input
                     type="checkbox"
                     checked={contact.marketingConsent}

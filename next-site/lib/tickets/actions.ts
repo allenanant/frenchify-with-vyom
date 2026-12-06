@@ -17,6 +17,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import * as db from './db';
 import * as auth from './auth';
+import { FOLLOWUP_FIELD, FOLLOWUP_VERSION, SUPPORT_FOLLOWUP } from '@/lib/requests-consent';
 import {
   CATEGORIES, MAX_IMAGES, MAX_IMAGE_BYTES, STORAGE_CEILING_BYTES,
   RATE_MAX, RATE_WINDOW_MIN, SUPPORT_EMAIL, MAX_PIXELS, MAX_PIXEL_EDGE,
@@ -102,6 +103,7 @@ function inspect(buf: Buffer): { mime: string; width: number; height: number } |
 
 export async function submitTicket(_prev: FormState, fd: FormData): Promise<FormState> {
   if (str(fd, 'website')) return { error: 'Submission blocked.' }; // honeypot
+  if (str(fd, FOLLOWUP_FIELD) !== 'on') return { error: 'Please confirm that we can follow up about this support request.' };
 
   const name = str(fd, 'student_name');
   const email = str(fd, 'student_email');
@@ -160,6 +162,7 @@ export async function submitTicket(_prev: FormState, fd: FormData): Promise<Form
         subject: subject.slice(0, 200),
         description: description.slice(0, 8000),
         ip_hash: await auth.ipHash(),
+        opening_consent: `Submission follow-up agreed (${FOLLOWUP_VERSION}): ${SUPPORT_FOLLOWUP}`,
       },
       files,
       { rateWindowMin: RATE_WINDOW_MIN, rateMax: RATE_MAX, storageCeiling: STORAGE_CEILING_BYTES }
