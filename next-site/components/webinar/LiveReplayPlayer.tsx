@@ -313,7 +313,7 @@ export default function LiveReplayPlayer({
           onClick={() => void joinLive(true)}
           className="absolute inset-0 flex items-center justify-center bg-black/50"
         >
-          <span className="rounded-full bg-white px-7 py-4 text-[17px] font-bold text-black shadow-lg">
+          <span className="whitespace-nowrap rounded-full bg-white px-5 py-3 text-[15px] font-bold text-black shadow-lg sm:px-7 sm:py-4 sm:text-[17px]">
             ▶ Tap to join the session
           </span>
         </button>
@@ -323,19 +323,19 @@ export default function LiveReplayPlayer({
         <button
           type="button"
           onClick={() => void joinLive(true)}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white px-7 py-4 text-[17px] font-bold text-black shadow-lg"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-5 py-3 text-[15px] font-bold text-black shadow-lg sm:px-7 sm:py-4 sm:text-[17px]"
         >
           🔊 Tap to turn on the sound
         </button>
       ) : null}
 
       {phase === 'live' && !failed ? (
-        <div className="absolute bottom-3 right-3 flex gap-2">
+        <div className="absolute bottom-2 right-2 flex gap-1.5 sm:bottom-3 sm:right-3 sm:gap-2">
           <button
             type="button"
             onClick={toggleSound}
             aria-label={muted ? 'Turn on the sound' : 'Turn off the sound'}
-            className="rounded-full bg-black/60 px-4 py-2 text-[14px] font-semibold text-white hover:bg-black/80"
+            className="rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white hover:bg-black/90 sm:px-4 sm:py-2 sm:text-[14px]"
           >
             {muted ? 'Sound off' : 'Sound on'}
           </button>
@@ -343,7 +343,7 @@ export default function LiveReplayPlayer({
             type="button"
             onClick={fullScreen}
             aria-label="Full screen"
-            className="rounded-full bg-black/60 px-4 py-2 text-[14px] font-semibold text-white hover:bg-black/80"
+            className="rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white hover:bg-black/90 sm:px-4 sm:py-2 sm:text-[14px]"
           >
             Full screen
           </button>
