@@ -1,25 +1,33 @@
 /**
- * The repeat session as a plain on-demand video (Allen, 29 Nov 2026).
+ * The repeat session (Allen, 13 Dec 2026: "the page should not have anything
+ * else on the page, it should be just this video").
  *
  * The waiting room sends registrants here when the repeat countdown hits zero
- * (schedule.json -> encore.joinUrl). It is not a simulated live room: viewers
- * can play, pause, seek and watch it again.
+ * (schedule.json -> encore.joinUrl). The page is only the video, on a black
+ * screen, and it plays like a live webinar: everyone sees the same moment of
+ * the recording, counted from the encore slot in schedule.json. Before the
+ * start it shows a countdown, after the end a short "ended" note. See
+ * components/webinar/LiveReplayPlayer.tsx.
  *
- * The video is not in this repo. It was cut into HLS (720p + 480p, 4 second
- * pieces) on Allen's PC, and every piece is AES-128 encrypted. Caddy on the VPS
- * serves the pieces (/etc/caddy/frenchify-replay.caddy). A small service on
- * the VPS (/opt/frenchify-replay-key) gives this site a ticket that lasts four
- * hours, and only a valid ticket gets the playlists and the key. There is no
- * MP4 to save and no download button. No web video can be made fully
- * download-proof, and screen recording always works; this removes the easy ways.
+ * If the encore slot is switched off, the page falls back to the plain
+ * on-demand player (HlsPlayer: play, pause, seek).
  *
- * The ticket URL lives in content/webinar/replay.json.
+ * The video is not in this repo. It is cut into HLS pieces, and every piece is
+ * AES-128 encrypted. Caddy on the VPS serves the pieces
+ * (/etc/caddy/frenchify-replay.caddy). A small service on the VPS
+ * (/opt/frenchify-replay-key) gives this site a ticket that lasts four hours,
+ * and only a valid ticket gets the playlists and the key. There is no MP4 to
+ * save and no download button. No web video can be made fully download-proof,
+ * and screen recording always works; this removes the easy ways.
+ *
+ * The ticket URL, poster and recording length live in content/webinar/replay.json.
  */
 
 import type { Metadata } from 'next';
-import FunnelShell from '@/components/webinar/FunnelShell';
 import HlsPlayer from '@/components/webinar/HlsPlayer';
+import LiveReplayPlayer from '@/components/webinar/LiveReplayPlayer';
 import replay from '@/content/webinar/replay.json';
+import { formatWebinarDate, nextEncoreInstant, readSchedule } from '@/lib/webinar';
 
 export const metadata: Metadata = {
   title: 'Workshop Repeat',
@@ -27,49 +35,42 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
-const OFFER_URL = 'https://sites.leadconnectorhq.com/preview/8wfOQcnyo0JKeYOR6L9c?notrack=true';
+// The live point is worked out per request, so this page is never cached.
+export const dynamic = 'force-dynamic';
 
 export default function WebinarRepeatPage() {
   const ticketUrl = (replay.ticketUrl || '').trim();
+  const durationSec = Number(replay.durationSec) > 0 ? Number(replay.durationSec) : 105 * 60;
+  const now = new Date();
+  const start = nextEncoreInstant(readSchedule().encore, now);
 
   return (
-    <FunnelShell maxWidth="max-w-[980px]">
+    // Covers the whole screen, above anything the site layout adds.
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black">
       {/* Opens the TLS connection to the video host while the page renders. */}
       {ticketUrl ? <link rel="preconnect" href={new URL(ticketUrl).origin} crossOrigin="anonymous" /> : null}
 
-      <h1 className="font-display text-[26px] font-extrabold leading-[1.1] tracking-[-0.015em] text-fnl-ink sm:text-[34px]">
-        Welcome to the workshop
-      </h1>
-      <p className="mx-auto mt-3 max-w-[640px] text-[17px] leading-[1.55] text-fnl-body">
-        Press play to start. You can pause, go back and watch any part again.
-      </p>
-
-      <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-[14px] border border-fnl-line bg-fnl-ink-bg">
-        {ticketUrl ? (
-          <HlsPlayer ticketUrl={ticketUrl} poster={replay.posterUrl || undefined} title={replay.title} />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center p-6">
+      <div className="relative aspect-video max-h-full w-full max-w-[calc(100vh*16/9)]">
+        {!ticketUrl ? (
+          <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
             <p className="text-[16px] font-semibold leading-[1.5] text-white">
-              The video is being prepared. Please refresh this page in a few minutes.
+              The video is not ready. Refresh this page in a few minutes.
             </p>
           </div>
+        ) : start ? (
+          <LiveReplayPlayer
+            ticketUrl={ticketUrl}
+            poster={replay.posterUrl || undefined}
+            title={replay.title}
+            startsAtMs={start.getTime()}
+            durationSec={durationSec}
+            startsLabel={formatWebinarDate(start)}
+            serverNowMs={now.getTime()}
+          />
+        ) : (
+          <HlsPlayer ticketUrl={ticketUrl} poster={replay.posterUrl || undefined} title={replay.title} />
         )}
       </div>
-
-      <div className="mt-8 rounded-[10px] border border-fnl-line bg-fnl-surface-alt p-5 sm:p-6">
-        <p className="text-[17px] font-bold leading-[1.35] text-fnl-ink">Ready to start your French for PR?</p>
-        <p className="mt-1 text-[15px] leading-[1.5] text-fnl-body">
-          See the workshop offer. It opens in a new tab, so the video keeps playing.
-        </p>
-        <a
-          href={OFFER_URL}
-          target="_blank"
-          rel="noopener"
-          className="mt-4 inline-flex w-full items-center justify-center rounded-[10px] bg-fnl-primary px-7 py-4 text-[16px] font-semibold leading-none text-white transition-colors duration-[120ms] hover:bg-fnl-primary-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fnl-primary focus-visible:ring-offset-2 sm:w-auto"
-        >
-          See the workshop offer
-        </a>
-      </div>
-    </FunnelShell>
+    </div>
   );
 }
