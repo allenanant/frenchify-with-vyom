@@ -10,12 +10,10 @@ import {
   BookOpenCheck,
   Check,
   ChevronDown,
-  Clock3,
   Compass,
   ExternalLink,
   GraduationCap,
   Mail,
-  PlayCircle,
   Route,
   ShieldCheck,
   Sparkles,
@@ -29,8 +27,6 @@ const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2';
 
 const links = {
-  riya: 'https://api.leadconnectorhq.com/widget/bookings/frenchify-consultation-riya',
-  punya: 'https://api.leadconnectorhq.com/widget/bookings/french-for-pr-11-guidance-call',
   khushi: 'https://api.leadconnectorhq.com/widget/bookings/khushi-patel',
   ashish:
     'https://api.leadconnectorhq.com/widget/bookings/ashish-kohli-30-mins-one-on-onf25esfyjd43idglfps8uq446',
@@ -44,8 +40,6 @@ const links = {
 } as const;
 
 const approvedPortraits = {
-  riya: '/team/riya-kalra.jpg',
-  punya: '/team/punya-sharma.jpg',
   khushi: '/team/khushi-patel.jpg',
   harleen: '/team/harleen-kaur.jpg',
   // Same photo as his card on /one-on-one-speaking (Vyom: "His photo is provided earlier").
@@ -66,57 +60,22 @@ type Advisor = {
   imageSrc?: string;
   imagePosition?: string;
   recommended?: boolean;
-  showIntroSlot?: boolean;
-  introVideoSrc?: string;
 };
 
-const advisors: Advisor[] = [
-  {
-    name: 'Riya Kalra',
-    initials: 'RK',
-    badge: 'Program guidance',
-    meta: 'Frenchify team · 25 min video call',
-    description:
-      'Talk through your French level, exam goals and timeline with Riya to find the right Frenchify program.',
-    originalPrice: '$10',
-    price: 'CAD $1.99',
-    button: 'Book with Riya',
-    href: links.riya,
-    imageSrc: approvedPortraits.riya,
-    imagePosition: 'object-top',
-    recommended: true,
-  },
-  {
-    name: 'Punya Sharma',
-    initials: 'PS',
-    badge: 'Great place to start',
-    meta: 'Student Success and Program Advisor · 30 min video call',
-    description:
-      'A former Frenchify student who cleared his exam on the first attempt. He helps you pick a program, understand your timeline and get unstuck before you enrol.',
-    originalPrice: '$10',
-    price: 'CAD $3.99',
-    button: 'Book with Punya',
-    href: links.punya,
-    imageSrc: approvedPortraits.punya,
-    imagePosition: 'object-[50%_38%]',
-    recommended: true,
-    showIntroSlot: true,
-  },
-  {
-    name: 'Khushi Patel',
-    initials: 'KP',
-    badge: 'Co-creator and founder',
-    meta: 'Frenchify founder · 20 min phone call',
-    description:
-      'Khushi built the Frenchify course together with Vyom. She can help you understand how the program works, which level fits you, what to expect and how to get started.',
-    originalPrice: '$10',
-    price: 'CAD $4.99',
-    button: 'Book with Khushi',
-    href: links.khushi,
-    imageSrc: approvedPortraits.khushi,
-    imagePosition: 'object-[50%_35%]',
-  },
-];
+const consultationAdvisor: Advisor = {
+  name: 'Khushi Patel',
+  initials: 'KP',
+  badge: 'Co-creator and founder',
+  meta: 'Frenchify founder · 20 min phone call',
+  description:
+    'Khushi built the Frenchify course with Vyom. Ask her about your goals, timeline and program options, and get help deciding where to start.',
+  originalPrice: '$10',
+  price: 'CAD $4.99',
+  button: 'Book with Khushi',
+  href: links.khushi,
+  imageSrc: approvedPortraits.khushi,
+  imagePosition: 'object-[50%_35%]',
+};
 
 const chips = [
   'A1 to B2 courses',
@@ -131,7 +90,7 @@ const faqs = [
   {
     question: "I'm a complete beginner. Which call should I book?",
     answer:
-      'You can book with Riya, Punya or Khushi for help choosing a program and planning how to get started.',
+      'Book a consultation with Khushi for help choosing a program and planning how to get started.',
   },
   {
     question: "I've studied French before. How do I know my level?",
@@ -146,7 +105,7 @@ const faqs = [
   {
     question: 'Is video mandatory?',
     answer:
-      'Calls with Riya, Punya, Ashish and Harleen are held over video. The session with Khushi is a phone call.',
+      'Khushi’s consultation is by phone. The B1 and B2 speaking assessments with Ashish and Harleen take place over video.',
   },
   {
     question: 'What if I miss my call?',
@@ -243,13 +202,17 @@ function AdvisorCard({ advisor }: { advisor: Advisor }) {
           : 'border-[#e4e7f2]'
       )}
     >
+      <Eyebrow>Program guidance</Eyebrow>
+      <h2 id="calls-title" className="font-display text-2xl font-bold text-[#121a31] sm:text-3xl">
+        Consultation call
+      </h2>
       {advisor.recommended && (
         <div className="absolute -top-3 left-5 rounded-full bg-brand-amber px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#172033] shadow-sm">
           Recommended
         </div>
       )}
 
-      <div className="mt-2 flex items-start gap-4">
+      <div className="mt-5 flex items-start gap-4">
         <ProfilePortrait advisor={advisor} />
         <div className="min-w-0 pt-1">
           <span
@@ -270,29 +233,6 @@ function AdvisorCard({ advisor }: { advisor: Advisor }) {
       <p className="mt-5 text-sm font-semibold leading-6 text-[#4f5872]">{advisor.meta}</p>
       <p className="mt-3 flex-1 text-[15px] leading-7 text-[#5d6380]">{advisor.description}</p>
 
-      {advisor.showIntroSlot && (
-        advisor.introVideoSrc ? (
-          <video
-            controls
-            preload="metadata"
-            className="mt-5 aspect-video w-full rounded-2xl bg-[#0b1530] object-cover"
-          >
-            <source src={advisor.introVideoSrc} />
-            Your browser does not support embedded video.
-          </video>
-        ) : (
-          <div className="mt-5 flex items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-sm text-blue-950">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-blue shadow-sm">
-              <PlayCircle className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="font-bold">Meet Punya</p>
-              <p className="text-xs leading-5 text-blue-800">Short introduction video coming soon</p>
-            </div>
-          </div>
-        )
-      )}
-
       <div className="mt-6 flex items-baseline gap-2">
         {advisor.originalPrice && (
           <del className="text-sm text-gray-500 decoration-2">
@@ -309,6 +249,39 @@ function AdvisorCard({ advisor }: { advisor: Advisor }) {
       >
         {advisor.button}
       </ExternalCta>
+    </article>
+  );
+}
+
+function AnalysisTestCard() {
+  return (
+    <article className="flex h-full flex-col rounded-3xl border border-blue-200 bg-[#f9faff] p-5 shadow-[0_18px_50px_-35px_rgba(22,35,95,0.45)] sm:p-6">
+      <Eyebrow>Find your French level</Eyebrow>
+      <h2 id="analysis-title" className="font-display text-2xl font-bold text-[#121a31] sm:text-3xl">
+        A1 and A2 Analysis Test
+      </h2>
+      <p className="mt-3 text-[15px] leading-7 text-[#5d6380]">
+        Already studied French? Take the A1 test to see if you’re ready for A2, or the A2 test to see if you’re ready for Exam Prep 1. The A2 test includes a live speaking check by Harleen.
+      </p>
+      <p className="mt-3 text-sm leading-6 text-[#4f5872]">
+        You have 3 days to take the test. Our team will follow up to discuss your results.
+      </p>
+      <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium leading-6 text-amber-950">
+        The test fee is credited to your course fee if you start the same day or the next day after the test.
+      </p>
+      <div className="mt-auto grid gap-3 pt-5 sm:grid-cols-2">
+        <div>
+          <p className="mb-2 text-sm font-semibold text-[#4f5872]">CAD $20</p>
+          <ExternalCta href={links.a1Analysis} className="w-full sm:w-full">Take the A1 test</ExternalCta>
+        </div>
+        <div>
+          <p className="mb-2 text-sm font-semibold text-[#4f5872]">CAD $25</p>
+          <ExternalCta href={links.a2Analysis} className="w-full sm:w-full">Take the A2 test</ExternalCta>
+        </div>
+      </div>
+      <a href="#speaking-analysis" className={cn('mt-4 self-start text-sm font-bold text-brand-blue underline underline-offset-4', focusRing)}>
+        Looking for a B1/B2 speaking assessment?
+      </a>
     </article>
   );
 }
@@ -379,9 +352,22 @@ export default function ContactExperience() {
               Let&apos;s find the right next step for your French journey
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#5d6380] sm:text-lg">
-              Pick what fits you and we will point you to the right person.
+              Book a consultation to talk through your goals, or take a test to find the right level.
             </p>
           </Reveal>
+
+          <div className="mt-9 grid items-stretch gap-5 md:grid-cols-2">
+            <section id="calls" aria-labelledby="calls-title" className="scroll-mt-[180px]">
+              <Reveal className="h-full">
+                <AdvisorCard advisor={consultationAdvisor} />
+              </Reveal>
+            </section>
+            <section id="analysis" aria-labelledby="analysis-title" className="scroll-mt-[180px]">
+              <Reveal className="h-full" delay={0.06}>
+                <AnalysisTestCard />
+              </Reveal>
+            </section>
+          </div>
 
           <Reveal className="mt-10 grid gap-4 md:grid-cols-2" delay={0.08}>
             <div className="rounded-3xl border border-blue-200 bg-white p-2 shadow-[0_20px_55px_-40px_rgba(37,99,235,0.6)]">
@@ -563,37 +549,15 @@ export default function ContactExperience() {
         </div>
       </section>
 
-      <section id="calls" className="scroll-mt-[180px] bg-[#f6f7fc] py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
-          <Reveal className="max-w-3xl">
-            <Eyebrow>Recommended for new students</Eyebrow>
-            <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#11182d] sm:text-4xl lg:text-5xl">
-              Book a guidance call
-            </h2>
-            <p className="mt-4 text-base leading-7 text-[#5d6380] sm:text-lg">
-              Choose the advisor who can help you plan your next step.
-            </p>
-          </Reveal>
-
-          <div className="mt-10 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {advisors.map((advisor, index) => (
-              <Reveal key={advisor.name} delay={index * 0.06} className="h-full">
-                <AdvisorCard advisor={advisor} />
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="analysis" className="scroll-mt-[180px] bg-white py-16 sm:py-20 lg:py-24">
+      <section id="speaking-analysis" className="scroll-mt-[180px] bg-[#f6f7fc] py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-[1100px] px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
             <Eyebrow>Not sure of your level?</Eyebrow>
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#11182d] sm:text-4xl lg:text-5xl">
-              Level analysis
+              B1 and B2 speaking analysis
             </h2>
             <p className="mt-4 text-base leading-7 text-[#5d6380] sm:text-lg">
-              A guidance call helps you plan. An analysis checks where you actually are, so you start at the right level.
+              If you’re considering B1 or B2, book a live speaking assessment to find the right level.
             </p>
           </Reveal>
 
@@ -671,44 +635,6 @@ export default function ContactExperience() {
               </article>
             </Reveal>
 
-            <Reveal className="h-full lg:col-span-2" delay={0.12}>
-              <article className="flex h-full flex-col rounded-3xl border border-[#e4e7f2] bg-[#f9faff] p-5 shadow-[0_18px_50px_-35px_rgba(22,35,95,0.45)] sm:p-7">
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-900">
-                  <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-                  3 days of access
-                </span>
-                <h3 className="mt-4 font-display text-2xl font-bold text-[#121a31] sm:text-3xl">
-                  A1 and A2 Analysis Test
-                </h3>
-                <p className="mt-3 text-sm font-semibold leading-6 text-[#4f5872]">
-                  A1 test to start A2 · A2 test to start Exam Prep 1, with a live speaking check by Harleen
-                </p>
-                <p className="mt-3 text-[15px] leading-7 text-[#5d6380]">
-                  Take it any time within 3 days. Our team connects with you afterwards for a detailed discussion of your results.
-                </p>
-                <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium leading-6 text-amber-950">
-                  The test fee is credited to your course fee if you start the same day or the next day after the test.
-                </p>
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-[#e4e7f2] bg-white p-4">
-                    <p className="text-sm font-semibold text-[#5d6380]">A1 test</p>
-                    <p className="mt-1 font-display text-xl font-extrabold text-[#121a31]">CAD $20</p>
-                  </div>
-                  <div className="rounded-2xl border border-[#e4e7f2] bg-white p-4">
-                    <p className="text-sm font-semibold text-[#5d6380]">A2 test</p>
-                    <p className="mt-1 font-display text-xl font-extrabold text-[#121a31]">CAD $25</p>
-                  </div>
-                </div>
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  <ExternalCta href={links.a1Analysis} className="w-full sm:w-full">
-                    Take the A1 test
-                  </ExternalCta>
-                  <ExternalCta href={links.a2Analysis} className="w-full sm:w-full">
-                    Take the A2 test
-                  </ExternalCta>
-                </div>
-              </article>
-            </Reveal>
           </div>
         </div>
       </section>
