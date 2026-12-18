@@ -6,15 +6,10 @@ import { useState } from 'react';
 import {
   ArrowRight,
   BadgeCheck,
-  BarChart3,
-  BookOpenCheck,
   Check,
   ChevronDown,
-  Compass,
   ExternalLink,
-  GraduationCap,
   Mail,
-  Route,
   ShieldCheck,
   Sparkles,
   UserRoundCheck,
@@ -22,6 +17,7 @@ import {
 } from 'lucide-react';
 import Reveal from '@/components/motion/Reveal';
 import { cn } from '@/lib/cn';
+import { FRENCH_PR_QUIZ_PATH } from '@/lib/french-pr-quiz';
 
 const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2';
@@ -77,6 +73,39 @@ const consultationAdvisor: Advisor = {
   imagePosition: 'object-[50%_35%]',
 };
 
+const levelChoices = [
+  {
+    label: 'I’m a complete beginner',
+    nextStep: 'Book a consultation with Khushi',
+    href: '#calls',
+  },
+  {
+    label: 'I’ve finished A1 or I’m close to A2',
+    nextStep: 'Take the A1 analysis test',
+    href: '#a1-analysis-test',
+  },
+  {
+    label: 'I’ve studied A2, but speaking is still hard',
+    nextStep: 'Take the A1 analysis test',
+    href: '#a1-analysis-test',
+  },
+  {
+    label: 'I’ve finished A2 and feel comfortable speaking',
+    nextStep: 'Take the A2 analysis test',
+    href: '#a2-analysis-test',
+  },
+  {
+    label: 'I’m at B1 or want to start B1 or B2',
+    nextStep: 'Book a speaking assessment with Ashish or Harleen',
+    href: '#speaking-analysis',
+  },
+  {
+    label: 'I’m not sure of my level',
+    nextStep: 'Take the free French plan quiz',
+    href: FRENCH_PR_QUIZ_PATH,
+  },
+] as const;
+
 const chips = [
   'A1 to B2 courses',
   'Flex and Intensive options',
@@ -95,7 +124,7 @@ const faqs = [
   {
     question: "I've studied French before. How do I know my level?",
     answer:
-      'For B1 or B2, book an analysis call with Ashish or Harleen. For A1 or A2, take the Frenchify analysis test directly. Our team will connect with you after the test for a detailed discussion and your results.',
+      'Start with the A1 analysis test if you’ve finished A1 or speaking at A2 still feels hard. If you’ve finished A2 and feel comfortable speaking, choose the A2 analysis test. For B1 or B2 placement, book a live speaking assessment with Ashish or Harleen.',
   },
   {
     question: 'What is the difference between a guidance call and an analysis?',
@@ -270,11 +299,11 @@ function AnalysisTestCard() {
         The test fee is credited to your course fee if you start the same day or the next day after the test.
       </p>
       <div className="mt-auto grid gap-3 pt-5 sm:grid-cols-2">
-        <div>
+        <div id="a1-analysis-test" tabIndex={-1} className="scroll-mt-[180px] rounded-xl border border-transparent p-2 target:border-blue-300 target:bg-white">
           <p className="mb-2 text-sm font-semibold text-[#4f5872]">CAD $20</p>
           <ExternalCta href={links.a1Analysis} className="w-full sm:w-full">Take the A1 test</ExternalCta>
         </div>
-        <div>
+        <div id="a2-analysis-test" tabIndex={-1} className="scroll-mt-[180px] rounded-xl border border-transparent p-2 target:border-blue-300 target:bg-white">
           <p className="mb-2 text-sm font-semibold text-[#4f5872]">CAD $25</p>
           <ExternalCta href={links.a2Analysis} className="w-full sm:w-full">Take the A2 test</ExternalCta>
         </div>
@@ -283,6 +312,47 @@ function AnalysisTestCard() {
         Looking for a B1/B2 speaking assessment?
       </a>
     </article>
+  );
+}
+
+function LevelChooser() {
+  return (
+    <div>
+      <header className="mx-auto max-w-4xl text-center">
+        <Eyebrow>Frenchify student guidance</Eyebrow>
+        <h1 id="french-level-title" className="text-balance font-display text-[2rem] font-extrabold leading-[1.12] tracking-tight text-[#11182d] sm:text-5xl">
+          What is your current French level?
+        </h1>
+        <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-[#5d6380] sm:text-lg">
+          Choose the option that fits you best to see your next step.
+        </p>
+      </header>
+      <nav aria-labelledby="french-level-title" className="mx-auto mt-7 grid max-w-[960px] gap-2.5 sm:gap-3 md:grid-cols-2">
+        {levelChoices.map(({ label, nextStep, href }) => (
+          <a
+            key={label}
+            href={href}
+            className={cn(
+              'group flex min-h-[76px] items-center justify-between gap-4 rounded-2xl border border-[#dde4f2] bg-white px-4 py-3 text-left shadow-sm transition hover:border-blue-300 hover:bg-blue-50/50 sm:px-5',
+              focusRing
+            )}
+          >
+            <span className="min-w-0">
+              <span className="block font-bold leading-snug text-[#18213d]">{label}</span>
+              <span className="mt-1 block text-sm font-medium leading-snug text-[#4f5872]">{nextStep}</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden="true" />
+          </a>
+        ))}
+      </nav>
+      <a
+        href="#students"
+        className={cn('mx-auto mt-4 flex min-h-11 w-fit items-center gap-2 rounded-md px-2 text-center text-sm font-semibold text-brand-blue hover:underline', focusRing)}
+      >
+        <UserRoundCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+        Already a student? Get support
+      </a>
+    </div>
   );
 }
 
@@ -337,27 +407,17 @@ function FaqAccordion() {
 }
 
 export default function ContactExperience() {
-  const [joinOpen, setJoinOpen] = useState(false);
-
   return (
     <div className="overflow-x-clip bg-white text-[#1b1f3b]">
-      <section className="relative overflow-hidden bg-white pb-16 pt-12 sm:pb-20 sm:pt-16 lg:pb-24 lg:pt-20">
+      <section className="relative overflow-hidden bg-white pb-12 pt-8 sm:pb-16 sm:pt-12">
         <div className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-blue-100/60 blur-3xl" />
         <div className="pointer-events-none absolute -right-28 top-4 h-72 w-72 rounded-full bg-amber-100/60 blur-3xl" />
 
         <div className="relative mx-auto max-w-[1100px] px-4 sm:px-6 lg:px-8">
-          <Reveal className="mx-auto max-w-3xl text-center">
-            <Eyebrow>Frenchify student guidance</Eyebrow>
-            <h1 className="font-display text-[2.25rem] font-extrabold leading-[1.12] tracking-tight text-[#11182d] sm:text-5xl lg:text-[3.75rem]">
-              Let&apos;s find the right next step for your French journey
-            </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#5d6380] sm:text-lg">
-              Book a consultation to talk through your goals, or take a test to find the right level.
-            </p>
-          </Reveal>
+          <LevelChooser />
 
           <div className="mt-9 grid items-stretch gap-5 md:grid-cols-2">
-            <section id="calls" aria-labelledby="calls-title" className="scroll-mt-[180px]">
+            <section id="calls" aria-labelledby="calls-title" tabIndex={-1} className="scroll-mt-[180px]">
               <Reveal className="h-full">
                 <AdvisorCard advisor={consultationAdvisor} />
               </Reveal>
@@ -367,123 +427,6 @@ export default function ContactExperience() {
                 <AnalysisTestCard />
               </Reveal>
             </section>
-          </div>
-
-          <Reveal className="mt-10 grid gap-4 md:grid-cols-2" delay={0.08}>
-            <div className="rounded-3xl border border-blue-200 bg-white p-2 shadow-[0_20px_55px_-40px_rgba(37,99,235,0.6)]">
-              <button
-                type="button"
-                aria-expanded={joinOpen}
-                aria-controls="join-options"
-                onClick={() => setJoinOpen((open) => !open)}
-                className={cn(
-                  'group flex min-h-32 w-full items-center gap-4 rounded-[1.25rem] px-5 py-5 text-left transition hover:bg-blue-50/70 sm:px-6',
-                  focusRing
-                )}
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-brand-blue">
-                  <Route className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-xl font-bold text-[#121a31] sm:text-2xl">
-                    I want to join Frenchify
-                  </span>
-                  <span className="mt-1 block text-sm text-[#5d6380]">Tap to see where to start</span>
-                </span>
-                <ChevronDown
-                  className={cn(
-                    'h-5 w-5 shrink-0 text-brand-blue transition-transform duration-200 motion-reduce:transition-none',
-                    joinOpen && 'rotate-180'
-                  )}
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
-
-            <a
-              href="#students"
-              className={cn(
-                'group flex min-h-36 items-center gap-4 rounded-3xl border border-[#e4e7f2] bg-white p-7 shadow-[0_20px_55px_-40px_rgba(22,35,95,0.45)] transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-[0_22px_55px_-35px_rgba(37,99,235,0.45)] motion-reduce:transform-none motion-reduce:transition-none',
-                focusRing
-              )}
-            >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-                <UserRoundCheck className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-xl font-bold text-[#121a31] sm:text-2xl">
-                  I&apos;m already a student
-                </span>
-                <span className="mt-1 block text-sm text-[#5d6380]">
-                  Message us on the student portal
-                </span>
-              </span>
-              <ArrowRight
-                className="h-5 w-5 shrink-0 text-brand-blue transition-transform group-hover:translate-x-1 motion-reduce:transform-none"
-                aria-hidden="true"
-              />
-            </a>
-          </Reveal>
-
-          <div
-            id="join-options"
-            aria-hidden={!joinOpen}
-            className={cn(
-              'grid transition-[grid-template-rows,opacity,margin] duration-300 motion-reduce:transition-none',
-              joinOpen ? 'mt-4 grid-rows-[1fr] opacity-100' : 'mt-0 grid-rows-[0fr] opacity-0'
-            )}
-          >
-            <div className="overflow-hidden">
-              <div className="grid gap-3 rounded-3xl border border-blue-100 bg-[#f7f9ff] p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
-                {[
-                  {
-                    title: "I'm a complete beginner",
-                    text: 'Start with the free Beginner Program',
-                    href: links.beginner,
-                    external: true,
-                    icon: GraduationCap,
-                  },
-                  {
-                    title: 'I know some French',
-                    text: 'Check my level with an analysis',
-                    href: '#analysis',
-                    icon: BarChart3,
-                  },
-                  {
-                    title: 'I want guidance',
-                    text: 'TEF/TCF help or choosing a program',
-                    href: '#calls',
-                    icon: Compass,
-                  },
-                  {
-                    title: 'I want to learn more first',
-                    text: 'Free masterclass and demo',
-                    href: '#learn',
-                    icon: BookOpenCheck,
-                  },
-                ].map((option) => {
-                  const Icon = option.icon;
-                  return (
-                    <a
-                      key={option.title}
-                      href={option.href}
-                      target={option.external ? '_blank' : undefined}
-                      rel={option.external ? 'noopener noreferrer' : undefined}
-                      tabIndex={joinOpen ? 0 : -1}
-                      className={cn(
-                        'group flex min-h-32 flex-col rounded-2xl border border-[#e4e7f2] bg-white p-4 transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm motion-reduce:transform-none motion-reduce:transition-none',
-                        focusRing
-                      )}
-                    >
-                      <Icon className="h-5 w-5 text-brand-blue" aria-hidden="true" />
-                      <span className="mt-4 font-bold leading-snug text-[#18213d]">{option.title}</span>
-                      <span className="mt-1 text-sm leading-5 text-[#5d6380]">{option.text}</span>
-                      {option.external && <span className="sr-only"> (opens in a new tab)</span>}
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
           </div>
 
           <Reveal className="mt-8 flex flex-wrap justify-center gap-2.5" delay={0.12}>
@@ -498,7 +441,6 @@ export default function ContactExperience() {
             ))}
           </Reveal>
 
-          {/* Vyom's own wording (WhatsApp, 9 Nov 2026), asked for "somewhere visible". */}
           <Reveal className="mx-auto mt-10 max-w-3xl" delay={0.16}>
             <section
               id="reach-us"
@@ -517,8 +459,7 @@ export default function ContactExperience() {
                     How to reach us
                   </h2>
                   <p className="mt-3 text-[15px] leading-7 text-[#3f4762] sm:text-base">
-                    Frenchify is currently not available for inbound calls. The best way to reach us
-                    is by email at{' '}
+                    Have a question or need help choosing your next step? Email us at{' '}
                     <a
                       href="mailto:admin@frenchifywithvyom.com"
                       className={cn(
@@ -549,11 +490,11 @@ export default function ContactExperience() {
         </div>
       </section>
 
-      <section id="speaking-analysis" className="scroll-mt-[180px] bg-[#f6f7fc] py-16 sm:py-20 lg:py-24">
+      <section id="speaking-analysis" aria-labelledby="speaking-analysis-title" tabIndex={-1} className="scroll-mt-[180px] bg-[#f6f7fc] py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-[1100px] px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-3xl">
             <Eyebrow>Not sure of your level?</Eyebrow>
-            <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#11182d] sm:text-4xl lg:text-5xl">
+            <h2 id="speaking-analysis-title" className="font-display text-3xl font-extrabold tracking-tight text-[#11182d] sm:text-4xl lg:text-5xl">
               B1 and B2 speaking analysis
             </h2>
             <p className="mt-4 text-base leading-7 text-[#5d6380] sm:text-lg">
@@ -688,14 +629,14 @@ export default function ContactExperience() {
         </div>
       </section>
 
-      <section id="students" className="scroll-mt-[180px] bg-white py-16 sm:py-20 lg:py-24">
+      <section id="students" aria-labelledby="student-support-title" tabIndex={-1} className="scroll-mt-[180px] bg-white py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-[1100px] px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="relative overflow-hidden rounded-[2rem] bg-[#0a1426] px-5 py-10 text-white shadow-[0_25px_65px_-35px_rgba(10,20,38,0.8)] sm:px-10 sm:py-12 lg:px-14">
               <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
               <div className="relative max-w-3xl">
                 <Eyebrow light>Existing Frenchify students</Eyebrow>
-                <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+                <h2 id="student-support-title" className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
                   Already a Frenchify student?
                 </h2>
                 <p className="mt-5 text-base leading-8 text-slate-200 sm:text-lg">
