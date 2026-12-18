@@ -32,6 +32,8 @@ const links = {
   a2Analysis: 'https://learn.frenchifywithvyom.com/l/0cbde9620f',
   masterclass: 'https://www.frenchifywithvyom.com/sunday-webinar/',
   beginner: 'https://frenchifywithvyom.com/frenchify-beginner-program/',
+  courses: '/courses/',
+  email: 'mailto:admin@frenchifywithvyom.com',
   portal: 'https://learn.frenchifywithvyom.com/',
 } as const;
 
@@ -73,38 +75,85 @@ const consultationAdvisor: Advisor = {
   imagePosition: 'object-[50%_35%]',
 };
 
-const levelChoices = [
+type LevelAction = { label: string; href: string; external?: boolean };
+type LevelChoice = {
+  id: string;
+  label: string;
+  nextStep: string;
+  explanation: string;
+  followUp?: ReactNode;
+  actions: readonly LevelAction[];
+};
+
+const analysisPrices = { a1: 'CAD $20', a2: 'CAD $25' } as const;
+const followUpLink = cn('font-semibold text-brand-blue underline underline-offset-4 hover:text-brand-blue-deep', focusRing);
+
+const levelChoices: readonly LevelChoice[] = [
   {
+    id: 'beginner',
     label: 'I’m a complete beginner',
-    nextStep: 'Book a consultation with Khushi',
-    href: '#calls',
+    nextStep: 'Plan your first steps with Khushi',
+    explanation:
+      'In a 20-minute call, Khushi will explain how Frenchify’s programs work, help you choose a format that fits your schedule, and map out what to study first based on your French goals for Canadian PR.',
+    followUp: 'Want to try a lesson first? You can sign up for the free Beginner Program preview separately.',
+    actions: [
+      { label: 'Book with Khushi · ' + consultationAdvisor.price, href: links.khushi, external: true },
+      { label: 'Get the free Beginner Program', href: '/frenchify-beginner-program/' },
+    ],
   },
   {
-    label: 'I’ve finished A1 or I’m close to A2',
-    nextStep: 'Take the A1 analysis test',
-    href: '#a1-analysis-test',
+    id: 'basics',
+    label: 'I’ve studied the basics and want to know where to start',
+    nextStep: 'Check your foundation with the A1 analysis test',
+    explanation:
+      'If you know common verbs and can put simple sentences together but aren’t sure where to start, the A1 analysis test shows whether to review A1 or move into A2.',
+    followUp: (
+      <>
+        Once you have your score, email us at{' '}
+        <a href={links.email} className={followUpLink}>admin@frenchifywithvyom.com</a>{' '}
+        or <a href="#calls" className={followUpLink}>book a consultation</a>. We’ll help you plan what to study next based on your results.
+      </>
+    ),
+    actions: [{ label: 'Take the A1 analysis test · ' + analysisPrices.a1, href: links.a1Analysis, external: true }],
   },
   {
-    label: 'I’ve studied A2, but speaking is still hard',
-    nextStep: 'Take the A1 analysis test',
-    href: '#a1-analysis-test',
+    id: 'a2-speaking',
+    label: 'I’ve studied more grammar, but speaking is still hard',
+    nextStep: 'Find your starting level with the A2 analysis test',
+    explanation:
+      'If you’ve worked on past tenses, conditionals and the future tense, and you’ve practised reading and listening but still find speaking hard, take the A2 analysis test. You don’t have to be sure you’re at A2. The test helps identify what you already know and what to work on next.',
+    followUp: (
+      <>
+        After the test, <a href={links.email} className={followUpLink}>email us your results</a> so we can recommend where to start.
+      </>
+    ),
+    actions: [{ label: 'Take the A2 analysis test · ' + analysisPrices.a2, href: links.a2Analysis, external: true }],
   },
   {
-    label: 'I’ve finished A2 and feel comfortable speaking',
-    nextStep: 'Take the A2 analysis test',
-    href: '#a2-analysis-test',
+    id: 'exam-prep',
+    label: 'I’m ready to start TEF/TCF exam prep',
+    nextStep: 'Get a speaking assessment from Ashish or Harleen',
+    explanation:
+      'If you’ve covered core grammar and practised reading, listening, writing and speaking, book a live speaking assessment with Ashish or Harleen. They’ll listen to how you use French and recommend the exam-prep level that fits.',
+    followUp: (
+      <>
+        If you’re still unsure about your A2 foundation, <a href="#a2-analysis-test" className={followUpLink}>take the A2 analysis test first</a>.
+      </>
+    ),
+    actions: [{ label: 'See Ashish and Harleen’s assessments', href: '#speaking-analysis' }],
   },
   {
-    label: 'I’m at B1 or want to start B1 or B2',
-    nextStep: 'Book a speaking assessment with Ashish or Harleen',
-    href: '#speaking-analysis',
-  },
-  {
+    id: 'unsure',
     label: 'I’m not sure of my level',
-    nextStep: 'Take the free French plan quiz',
-    href: FRENCH_PR_QUIZ_PATH,
+    nextStep: 'Take the free quiz or compare the courses',
+    explanation:
+      'Take the free French plan quiz for a starting recommendation, or browse the course outlines to see what each level covers. If you’re between two levels, we generally recommend starting with the lower one so you can get comfortable with the basics before moving on.',
+    actions: [
+      { label: 'Take the free French plan quiz', href: FRENCH_PR_QUIZ_PATH },
+      { label: 'Browse the courses', href: links.courses },
+    ],
   },
-] as const;
+];
 
 const chips = [
   'A1 to B2 courses',
@@ -124,7 +173,7 @@ const faqs = [
   {
     question: "I've studied French before. How do I know my level?",
     answer:
-      'Start with the A1 analysis test if you’ve finished A1 or speaking at A2 still feels hard. If you’ve finished A2 and feel comfortable speaking, choose the A2 analysis test. For B1 or B2 placement, book a live speaking assessment with Ashish or Harleen.',
+      'Take the A1 analysis test if you’ve studied basic grammar and verbs. Take the A2 analysis test if you’ve worked on past tenses, conditionals and the future tense but still find speaking hard. If you’ve practised all four skills and are ready for TEF or TCF exam prep, book a live speaking assessment with Ashish or Harleen.',
   },
   {
     question: 'What is the difference between a guidance call and an analysis?',
@@ -293,18 +342,19 @@ function AnalysisTestCard() {
         Already studied French? Take the A1 test to see if you’re ready for A2, or the A2 test to see if you’re ready for Exam Prep 1. The A2 test includes a live speaking check by Harleen.
       </p>
       <p className="mt-3 text-sm leading-6 text-[#4f5872]">
-        You have 3 days to take the test. Our team will follow up to discuss your results.
+        You have 3 days to take the test. When you have your results,{' '}
+        <a href={links.email} className={followUpLink}>email us</a> to discuss where to start.
       </p>
       <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium leading-6 text-amber-950">
         The test fee is credited to your course fee if you start the same day or the next day after the test.
       </p>
       <div className="mt-auto grid gap-3 pt-5 sm:grid-cols-2">
         <div id="a1-analysis-test" tabIndex={-1} className="scroll-mt-[180px] rounded-xl border border-transparent p-2 target:border-blue-300 target:bg-white">
-          <p className="mb-2 text-sm font-semibold text-[#4f5872]">CAD $20</p>
+          <p className="mb-2 text-sm font-semibold text-[#4f5872]">{analysisPrices.a1}</p>
           <ExternalCta href={links.a1Analysis} className="w-full sm:w-full">Take the A1 test</ExternalCta>
         </div>
         <div id="a2-analysis-test" tabIndex={-1} className="scroll-mt-[180px] rounded-xl border border-transparent p-2 target:border-blue-300 target:bg-white">
-          <p className="mb-2 text-sm font-semibold text-[#4f5872]">CAD $25</p>
+          <p className="mb-2 text-sm font-semibold text-[#4f5872]">{analysisPrices.a2}</p>
           <ExternalCta href={links.a2Analysis} className="w-full sm:w-full">Take the A2 test</ExternalCta>
         </div>
       </div>
@@ -324,27 +374,60 @@ function LevelChooser() {
           What is your current French level?
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-[#5d6380] sm:text-lg">
-          Choose the option that fits you best to see your next step.
+          Open the option that fits you best to see what to do next and why.
         </p>
       </header>
-      <nav aria-labelledby="french-level-title" className="mx-auto mt-7 grid max-w-[960px] gap-2.5 sm:gap-3 md:grid-cols-2">
-        {levelChoices.map(({ label, nextStep, href }) => (
-          <a
-            key={label}
-            href={href}
-            className={cn(
-              'group flex min-h-[76px] items-center justify-between gap-4 rounded-2xl border border-[#dde4f2] bg-white px-4 py-3 text-left shadow-sm transition hover:border-blue-300 hover:bg-blue-50/50 sm:px-5',
-              focusRing
-            )}
+      <section aria-label="French level options" className="mx-auto mt-7 grid max-w-[960px] items-start gap-2.5 sm:gap-3 md:grid-cols-2">
+        {levelChoices.map(({ id, label, nextStep, explanation, followUp, actions }) => (
+          <details
+            key={id}
+            id={'french-level-' + id}
+            name="contact-french-level"
+            className="group rounded-2xl border border-[#dde4f2] bg-white shadow-sm transition-colors open:border-blue-300 open:shadow-md last:md:col-span-2"
           >
-            <span className="min-w-0">
-              <span className="block font-bold leading-snug text-[#18213d]">{label}</span>
-              <span className="mt-1 block text-sm font-medium leading-snug text-[#4f5872]">{nextStep}</span>
-            </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden="true" />
-          </a>
+            <summary
+              className={cn(
+                'flex min-h-[76px] cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-4 py-3 text-left hover:bg-blue-50/60 group-open:rounded-b-none group-open:bg-blue-50/60 sm:px-5 [&::-webkit-details-marker]:hidden',
+                focusRing
+              )}
+            >
+              <span className="min-w-0">
+                <span className="block font-bold leading-snug text-[#18213d]">{label}</span>
+                <span className="mt-1 block text-sm font-medium leading-snug text-[#4f5872]">{nextStep}</span>
+              </span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-brand-blue group-open:bg-white">
+                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+              </span>
+            </summary>
+            <div className="border-t border-blue-100 px-4 pb-5 pt-4 text-[15px] leading-6 text-[#4f5872] sm:px-5">
+              <p>{explanation}</p>
+              {followUp && <p className="mt-3 break-words">{followUp}</p>}
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                {actions.map(({ label: actionLabel, href, external }, index) =>
+                  external ? (
+                    <ExternalCta key={href} href={href}>{actionLabel}</ExternalCta>
+                  ) : (
+                    <a
+                      key={href}
+                      href={href}
+                      className={cn(
+                        'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-sm font-bold sm:w-auto',
+                        index === 0
+                          ? 'bg-brand-blue text-white hover:bg-brand-blue-deep'
+                          : 'border border-blue-200 text-brand-blue hover:bg-blue-50',
+                        focusRing
+                      )}
+                    >
+                      {actionLabel}
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  )
+                )}
+              </div>
+            </div>
+          </details>
         ))}
-      </nav>
+      </section>
       <a
         href="#students"
         className={cn('mx-auto mt-4 flex min-h-11 w-fit items-center gap-2 rounded-md px-2 text-center text-sm font-semibold text-brand-blue hover:underline', focusRing)}
@@ -498,7 +581,7 @@ export default function ContactExperience() {
               B1 and B2 speaking analysis
             </h2>
             <p className="mt-4 text-base leading-7 text-[#5d6380] sm:text-lg">
-              If you’re considering B1 or B2, book a live speaking assessment to find the right level.
+              If you’re ready for TEF or TCF exam prep, book a live speaking assessment to find the right starting level.
             </p>
           </Reveal>
 
