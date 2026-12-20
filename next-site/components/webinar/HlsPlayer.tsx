@@ -116,6 +116,9 @@ export default function HlsPlayer({ ticketUrl, poster, title }: Props) {
         playsInline
         preload="metadata"
         controlsList="nodownload noremoteplayback"
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
+        style={{ WebkitTouchCallout: 'none' }}
         disableRemotePlayback
         className="absolute inset-0 h-full w-full bg-black"
       />
