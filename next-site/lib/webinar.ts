@@ -326,12 +326,25 @@ export function nextEncoreInstant(encore: EncoreSchedule, now: Date = new Date()
   return nextOccurrence(WEBINAR_TZ, encore.weekday, encore.hour, encore.minute, new Date(now.getTime() - SESSION_MS));
 }
 
+/** True for the recorded-workshop page on this site (/webinar-repeat/). */
+export function isOwnRepeatPage(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return /^(www\.)?frenchifywithvyom\.com$/.test(u.hostname) && u.pathname.replace(/\/+$/, '') === '/webinar-repeat';
+  } catch {
+    return false;
+  }
+}
+
 export function resolveEncore(schedule: WebinarSchedule, now: Date = new Date()): Webinar | null {
   const at = nextEncoreInstant(schedule.encore, now);
   if (!at) return null;
   const { joinUrl, joinUrlFor } = schedule.encore;
+  // Our own repeat page is the same address every week, so it never goes
+  // stale. Only an outside room link has to match the repeat it was set for.
   const linkIsCurrent =
-    !!joinUrl && !!joinUrlFor && Math.abs(new Date(joinUrlFor).getTime() - at.getTime()) < 60_000;
+    isOwnRepeatPage(joinUrl) ||
+    (!!joinUrl && !!joinUrlFor && Math.abs(new Date(joinUrlFor).getTime() - at.getTime()) < 60_000);
   return {
     kind: 'encore',
     startsAt: at.toISOString(),
