@@ -1,31 +1,17 @@
 'use client';
 
-/**
- * The workshop repeat, played like a live webinar (Allen, 13 Dec 2026).
- *
- * Everyone watches the same moment: a viewer who joins 20 minutes after the
- * start lands 20 minutes into the recording. There is no seek bar, no pause
- * button and no download menu, only sound and full screen. If the video stops
- * (a background tab, a phone lock), a tap joins again at the current point.
- *
- * Browsers block sound on a page the viewer has not tapped yet, so the video
- * starts muted when it must and shows one large "turn on the sound" button.
- *
- * The stream is the same AES-128 HLS as HlsPlayer (tickets from the VPS, see
- * app/webinar-repeat/page.tsx). This file only changes how it plays.
- */
-
+// The session clock keeps late arrivals and returning viewers at the same point.
+// Browsers can require a tap before playing sound.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 type Props = {
-  ticketUrl: string;
+  videoUrl: string;
   poster?: string;
   title: string;
   /** Session start, ms since epoch, from the encore slot in schedule.json. */
   startsAtMs: number;
   /** Length of the recording in seconds (replay.json). */
   durationSec: number;
-  /** "Sunday 13th December 2026 | 8:00 PM (Montreal Time, ...)" */
   startsLabel: string;
   /** Server clock at render. Used only when the device clock is clearly wrong. */
   serverNowMs: number;
@@ -36,28 +22,12 @@ type Phase = 'before' | 'live' | 'ended';
 /** If the device clock is off by more than this, trust the server instead. */
 const MAX_TRUSTED_SKEW_MS = 60_000;
 /** How far a viewer may drift from the live point before we pull them back. */
-const MAX_DRIFT_SEC = 30;
-
-async function fetchSrc(ticketUrl: string): Promise<string> {
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    try {
-      const res = await fetch(ticketUrl, { cache: 'no-store', credentials: 'omit' });
-      if (res.ok) {
-        const data = (await res.json()) as { src?: string };
-        if (data.src) return data.src;
-      }
-    } catch {
-      // Network blip: try again below.
-    }
-    await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
-  }
-  throw new Error('ticket');
-}
+const MAX_DRIFT_SEC = 3;
 
 function phaseFor(nowMs: number, startsAtMs: number, durationSec: number): Phase {
   const offset = (nowMs - startsAtMs) / 1000;
   if (offset < 0) return 'before';
-  if (offset >= durationSec - 1) return 'ended';
+  if (offset >= durationSec) return 'ended';
   return 'live';
 }
 
@@ -71,7 +41,7 @@ function formatCountdown(ms: number): string {
 }
 
 export default function LiveReplayPlayer({
-  ticketUrl,
+  videoUrl,
   poster,
   title,
   startsAtMs,
@@ -85,6 +55,7 @@ export default function LiveReplayPlayer({
 
   const [phase, setPhase] = useState<Phase>(() => phaseFor(serverNowMs, startsAtMs, durationSec));
   const [msToStart, setMsToStart] = useState(() => startsAtMs - serverNowMs);
+  const [canFullScreen, setCanFullScreen] = useState(false);
   const [muted, setMuted] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -97,6 +68,7 @@ export default function LiveReplayPlayer({
 
   // A badly set device clock must not put a viewer in the wrong place.
   useEffect(() => {
+    setCanFullScreen(document.fullscreenEnabled);
     const skew = serverNowMs - Date.now();
     skewRef.current = Math.abs(skew) > MAX_TRUSTED_SKEW_MS ? skew : 0;
   }, [serverNowMs]);
@@ -105,7 +77,7 @@ export default function LiveReplayPlayer({
   useEffect(() => {
     const tick = () => {
       const t = now();
-      setMsToStart(startsAtMs - t);
+      setMsToStart(Math.max(0, startsAtMs - t));
       setPhase((prev) => {
         const next = phaseFor(t, startsAtMs, durationSec);
         // Never go back from "ended" to "live" on a clock wobble.
@@ -123,7 +95,8 @@ export default function LiveReplayPlayer({
       const video = videoRef.current;
       if (!video) return;
       const target = liveOffset();
-      if (Math.abs(video.currentTime - target) > 3) {
+      if (target >= durationSec) return;
+      if (video.readyState >= 1 && Math.abs(video.currentTime - target) > 1) {
         try {
           video.currentTime = target;
         } catch {
@@ -150,77 +123,15 @@ export default function LiveReplayPlayer({
         setStopped(true);
       }
     },
-    [liveOffset]
+    [liveOffset, durationSec]
   );
 
-  // Load the stream only while the session is live.
+  // Preload the opening while the direct replay page counts down. On mobile,
+  // play() also starts loading when the browser ignores the preload hint.
   useEffect(() => {
-    if (phase !== 'live' || !ticketUrl) return;
-    const video = videoRef.current;
-    if (!video) return;
-
-    let destroyed = false;
-    let hls: import('hls.js').default | null = null;
-
-    (async () => {
-      const [{ default: Hls }, src] = await Promise.all([import('hls.js'), fetchSrc(ticketUrl)]);
-      if (destroyed) return;
-
-      if (Hls.isSupported()) {
-        hls = new Hls({
-          startPosition: liveOffset(),
-          abrEwmaDefaultEstimate: 900_000,
-          capLevelToPlayerSize: true,
-          startFragPrefetch: true,
-          maxBufferLength: 60,
-          maxMaxBufferLength: 120,
-          backBufferLength: 30,
-          fragLoadingMaxRetry: 6,
-          fragLoadingRetryDelay: 500,
-          manifestLoadingMaxRetry: 4,
-          levelLoadingMaxRetry: 4,
-        });
-        let mediaRecoveries = 0;
-        hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (!data.fatal || !hls) return;
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            hls.startLoad();
-          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRecoveries < 3) {
-            mediaRecoveries += 1;
-            hls.recoverMediaError();
-          } else {
-            setFailed(true);
-            hls.destroy();
-            hls = null;
-          }
-        });
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          if (!destroyed) void joinLive(true);
-        });
-        hls.loadSource(src);
-        hls.attachMedia(video);
-      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        // Safari on iPhone plays HLS itself.
-        video.addEventListener(
-          'loadedmetadata',
-          () => {
-            if (!destroyed) void joinLive(true);
-          },
-          { once: true }
-        );
-        video.src = src;
-      } else {
-        setFailed(true);
-      }
-    })().catch(() => setFailed(true));
-
-    return () => {
-      destroyed = true;
-      hls?.destroy();
-      video.removeAttribute('src');
-      video.load();
-    };
-  }, [phase, ticketUrl, liveOffset, joinLive]);
+    if (phase !== 'live') return;
+    void joinLive(true);
+  }, [phase, joinLive]);
 
   // Keep everyone on the live point. A short stall is fine; a long one is pulled back.
   useEffect(() => {
@@ -236,7 +147,12 @@ export default function LiveReplayPlayer({
 
   const onPause = () => {
     const video = videoRef.current;
-    if (phase === 'live' && video && !video.ended) setStopped(true);
+    if (phase !== 'live' || !video || video.ended || video.error) return;
+    if (document.hidden) {
+      setStopped(true);
+    } else {
+      void joinLive(!video.muted);
+    }
   };
 
   const toggleSound = () => {
@@ -252,13 +168,11 @@ export default function LiveReplayPlayer({
 
   const fullScreen = () => {
     const box = boxRef.current;
-    const video = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
     if (document.fullscreenElement) {
       void document.exitFullscreen();
     } else if (box?.requestFullscreen) {
-      void box.requestFullscreen().catch(() => video?.webkitEnterFullscreen?.());
-    } else {
-      video?.webkitEnterFullscreen?.();
+      // Native video fullscreen on iOS exposes pause and seek controls.
+      void box.requestFullscreen().catch(() => setCanFullScreen(false));
     }
   };
 
@@ -274,12 +188,21 @@ export default function LiveReplayPlayer({
         title={title}
         poster={poster}
         playsInline
-        preload="none"
+        src={phase === 'ended' ? undefined : videoUrl}
+        preload={phase === 'live' || msToStart < 60_000 ? 'auto' : 'none'}
+        onLoadedMetadata={() => {
+          const video = videoRef.current;
+          if (phase === 'live' && video && liveOffset() > 1) video.currentTime = liveOffset();
+        }}
+        onError={() => setFailed(true)}
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture
         disableRemotePlayback
         onPause={onPause}
-        onPlaying={() => setStopped(false)}
+        onPlaying={() => {
+          setStopped(false);
+          setMuted(videoRef.current?.muted ?? false);
+        }}
         onEnded={() => setPhase('ended')}
         className={`absolute inset-0 h-full w-full bg-black object-contain ${phase === 'live' ? '' : 'opacity-40'}`}
       />
@@ -339,14 +262,16 @@ export default function LiveReplayPlayer({
           >
             {muted ? 'Sound off' : 'Sound on'}
           </button>
-          <button
-            type="button"
-            onClick={fullScreen}
-            aria-label="Full screen"
-            className="rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white hover:bg-black/90 sm:px-4 sm:py-2 sm:text-[14px]"
-          >
-            Full screen
-          </button>
+          {canFullScreen ? (
+            <button
+              type="button"
+              onClick={fullScreen}
+              aria-label="Full screen"
+              className="rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white hover:bg-black/90 sm:px-4 sm:py-2 sm:text-[14px]"
+            >
+              Full screen
+            </button>
+          ) : null}
         </div>
       ) : null}
 
