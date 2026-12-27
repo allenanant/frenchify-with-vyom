@@ -3,6 +3,9 @@
 // The session clock keeps late arrivals and returning viewers at the same point.
 // Browsers can require a tap before playing sound.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Maximize, MessagesSquare, Minimize, Users, Volume2, VolumeX } from 'lucide-react';
+import WorkshopChat from './WorkshopChat';
+import { simulatedAudience } from './workshopExamples';
 
 type Props = {
   videoUrl: string;
@@ -54,9 +57,14 @@ export default function LiveReplayPlayer({
   const skewRef = useRef(0);
 
   const [phase, setPhase] = useState<Phase>(() => phaseFor(serverNowMs, startsAtMs, durationSec));
-  const [msToStart, setMsToStart] = useState(() => startsAtMs - serverNowMs);
-  const [canFullScreen, setCanFullScreen] = useState(false);
+  const [clock, setClock] = useState(serverNowMs);
+  const [chatOpen, setChatOpen] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const msToStart = startsAtMs - clock;
+  const elapsed = Math.max(0, Math.min(durationSec, (clock - startsAtMs) / 1000));
+  const audience = simulatedAudience(elapsed, durationSec);
   const [muted, setMuted] = useState(false);
+  const [soundPrompt, setSoundPrompt] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -68,16 +76,18 @@ export default function LiveReplayPlayer({
 
   // A badly set device clock must not put a viewer in the wrong place.
   useEffect(() => {
-    setCanFullScreen(document.fullscreenEnabled);
+    const syncFullScreen = () => setExpanded(document.fullscreenElement === boxRef.current);
+    document.addEventListener('fullscreenchange', syncFullScreen);
     const skew = serverNowMs - Date.now();
     skewRef.current = Math.abs(skew) > MAX_TRUSTED_SKEW_MS ? skew : 0;
+    return () => document.removeEventListener('fullscreenchange', syncFullScreen);
   }, [serverNowMs]);
 
   // One clock for the whole page: countdown, start and end.
   useEffect(() => {
     const tick = () => {
       const t = now();
-      setMsToStart(Math.max(0, startsAtMs - t));
+      setClock(t);
       setPhase((prev) => {
         const next = phaseFor(t, startsAtMs, durationSec);
         // Never go back from "ended" to "live" on a clock wobble.
@@ -108,6 +118,7 @@ export default function LiveReplayPlayer({
         try {
           await video.play();
           setMuted(false);
+          setSoundPrompt(false);
           setStopped(false);
           return;
         } catch {
@@ -116,6 +127,7 @@ export default function LiveReplayPlayer({
       }
       video.muted = true;
       setMuted(true);
+      setSoundPrompt(withSound);
       try {
         await video.play();
         setStopped(false);
@@ -163,125 +175,177 @@ export default function LiveReplayPlayer({
     } else {
       video.muted = true;
       setMuted(true);
+      setSoundPrompt(false);
     }
   };
 
-  const fullScreen = () => {
+  const fullScreen = async () => {
     const box = boxRef.current;
+    if (!box) return;
     if (document.fullscreenElement) {
-      void document.exitFullscreen();
-    } else if (box?.requestFullscreen) {
-      // Native video fullscreen on iOS exposes pause and seek controls.
-      void box.requestFullscreen().catch(() => setCanFullScreen(false));
+      await document.exitFullscreen();
+    } else if (expanded) {
+      setExpanded(false);
+    } else {
+      // Use the browser viewport when native fullscreen is unavailable on mobile.
+      setExpanded(true);
+      if (document.fullscreenEnabled) {
+        await box.requestFullscreen().catch(() => {});
+      }
     }
   };
+
+  const control = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.07] text-white transition-colors hover:bg-white/15 disabled:opacity-40';
 
   return (
-    <div
-      ref={boxRef}
-      className="relative h-full w-full select-none bg-black"
-      // No right-click menu, so there is no "Save video as".
-      onContextMenu={(e) => e.preventDefault()}
-    >
-      <video
-        ref={videoRef}
-        title={title}
-        poster={poster}
-        playsInline
-        src={phase === 'ended' ? undefined : videoUrl}
-        preload={phase === 'live' || msToStart < 60_000 ? 'auto' : 'none'}
-        onLoadedMetadata={() => {
-          const video = videoRef.current;
-          if (phase === 'live' && video && liveOffset() > 1) video.currentTime = liveOffset();
-        }}
-        onError={() => setFailed(true)}
-        controlsList="nodownload noremoteplayback noplaybackrate"
-        disablePictureInPicture
-        disableRemotePlayback
-        onPause={onPause}
-        onPlaying={() => {
-          setStopped(false);
-          setMuted(videoRef.current?.muted ?? false);
-        }}
-        onEnded={() => setPhase('ended')}
-        className={`absolute inset-0 h-full w-full bg-black object-contain ${phase === 'live' ? '' : 'opacity-40'}`}
-      />
-
-      {phase === 'before' ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white">
-          {msToStart <= 24 * 3600_000 ? (
-            <>
-              <p className="text-[18px] font-semibold">The session starts in</p>
-              <p className="font-display text-[56px] font-extrabold leading-none tabular-nums sm:text-[72px]">
-                {formatCountdown(msToStart)}
-              </p>
-            </>
-          ) : (
-            <p className="text-[18px] font-semibold">The next session starts on</p>
-          )}
-          <p className="max-w-[560px] text-[15px] leading-[1.5] text-white/80">{startsLabel}</p>
+    <div className="flex h-full flex-col overflow-y-auto bg-[#0c1524] px-3 pb-3 text-white sm:px-5 sm:pb-5 lg:px-6 lg:pb-6">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4 lg:py-5">
+        <div className="flex items-center gap-2.5">
+          <img src="/brand/icon-32.png" width={32} height={32} alt="" className="rounded-md" />
+          <span className="font-display text-[19px] font-bold tracking-tight">Frenchify</span>
         </div>
-      ) : null}
-
-      {phase === 'ended' ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center text-white">
-          <p className="text-[22px] font-bold">The session has ended.</p>
-          <p className="text-[16px] text-white/80">Thank you for watching.</p>
-        </div>
-      ) : null}
-
-      {phase === 'live' && !failed && stopped ? (
-        <button
-          type="button"
-          onClick={() => void joinLive(true)}
-          className="absolute inset-0 flex items-center justify-center bg-black/50"
-        >
-          <span className="whitespace-nowrap rounded-full bg-white px-5 py-3 text-[15px] font-bold text-black shadow-lg sm:px-7 sm:py-4 sm:text-[17px]">
-            ▶ Tap to join the session
+        <div className="order-last flex w-full items-center gap-3 sm:order-none sm:w-auto sm:flex-1 sm:border-l sm:border-white/15 sm:pl-5">
+          <h1 className="text-[15px] font-semibold tracking-tight sm:text-[17px]">French for PR Masterclass</h1>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f4c769]/10 px-2.5 py-1 text-xs font-semibold text-[#ffda89]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ffce65]" />Replay
           </span>
-        </button>
-      ) : null}
-
-      {phase === 'live' && !failed && !stopped && muted ? (
-        <button
-          type="button"
-          onClick={() => void joinLive(true)}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-5 py-3 text-[15px] font-bold text-black shadow-lg sm:px-7 sm:py-4 sm:text-[17px]"
-        >
-          🔊 Tap to turn on the sound
-        </button>
-      ) : null}
-
-      {phase === 'live' && !failed ? (
-        <div className="absolute bottom-2 right-2 flex gap-1.5 sm:bottom-3 sm:right-3 sm:gap-2">
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-label={muted ? 'Turn on the sound' : 'Turn off the sound'}
-            className="rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white hover:bg-black/90 sm:px-4 sm:py-2 sm:text-[14px]"
+        </div>
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-300 sm:text-[13px]">
+          <Users size={17} aria-hidden />
+          <span className="font-bold tabular-nums text-white">{audience}</span> simulated attendees
+        </div>
+      </header>
+      <div className={`grid flex-1 gap-4 lg:min-h-0 lg:gap-5 ${chatOpen ? 'lg:grid-cols-[minmax(0,1fr)_clamp(320px,26vw,400px)]' : 'grid-cols-1'}`}>
+        <div className="flex min-h-0 min-w-0 flex-col gap-3 lg:gap-4">
+          <div
+            ref={boxRef}
+            className={`select-none overflow-hidden bg-black ${expanded
+              ? 'fixed inset-0 z-10'
+              : 'relative aspect-video w-full rounded-[18px] ring-1 ring-white/10 lg:aspect-auto lg:min-h-0 lg:flex-1'}`}
+            onContextMenu={(e) => e.preventDefault()}
           >
-            {muted ? 'Sound off' : 'Sound on'}
-          </button>
-          {canFullScreen ? (
-            <button
-              type="button"
-              onClick={fullScreen}
-              aria-label="Full screen"
-              className="rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white hover:bg-black/90 sm:px-4 sm:py-2 sm:text-[14px]"
-            >
-              Full screen
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+            <video
+              ref={videoRef}
+              title={title}
+              poster={poster}
+              playsInline
+              src={phase === 'ended' ? undefined : videoUrl}
+              preload={phase === 'live' || msToStart < 60_000 ? 'auto' : 'none'}
+              onLoadedMetadata={() => {
+                const video = videoRef.current;
+                if (phase === 'live' && video && liveOffset() > 1) video.currentTime = liveOffset();
+              }}
+              onError={() => setFailed(true)}
+              controlsList="nodownload noremoteplayback noplaybackrate"
+              disablePictureInPicture
+              disableRemotePlayback
+              onPause={onPause}
+              onPlaying={() => {
+                setStopped(false);
+                setMuted(videoRef.current?.muted ?? false);
+              }}
+              onEnded={() => setPhase('ended')}
+              className={`absolute inset-0 h-full w-full bg-black object-contain ${phase === 'live' ? '' : 'opacity-30'}`}
+            />
 
-      {failed ? (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/90 p-6 text-center">
-          <p className="text-[16px] font-semibold leading-[1.5] text-white">
-            The video could not load. Refresh this page.
-          </p>
+            {phase === 'before' ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(ellipse_at_top_left,#23496a,#11253d_48%,#0c1626)] p-4 text-center text-white sm:gap-3 sm:p-6">
+                <img src="/brand/vyom-portrait-380.webp" width={88} height={88} alt=""
+                  className="mb-3 hidden h-[88px] w-[88px] rounded-full object-cover object-top ring-4 ring-white/15 sm:block" />
+                {msToStart <= 24 * 3600_000 ? (
+                  <>
+                    <p className="text-[15px] font-medium text-slate-100 sm:text-[18px]">The session starts in</p>
+                    <p className="font-display text-[38px] font-bold leading-none tabular-nums sm:text-[68px]">
+                      {formatCountdown(msToStart)}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-[15px] font-semibold sm:text-[18px]">The next session starts on</p>
+                )}
+                <p className="max-w-[650px] text-balance text-[12px] leading-[1.5] text-white/80 sm:text-[15px]">{startsLabel}</p>
+              </div>
+            ) : null}
+
+            {phase === 'ended' ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center text-white">
+                <p className="text-[22px] font-bold">The session has ended.</p>
+                <p className="text-[16px] text-white/80">Thank you for watching.</p>
+              </div>
+            ) : null}
+
+            {phase === 'live' && !failed && stopped ? (
+              <button
+                type="button"
+                onClick={() => void joinLive(true)}
+                className="absolute inset-0 flex items-center justify-center bg-black/50"
+              >
+                <span className="whitespace-nowrap rounded-full bg-white px-5 py-3 text-[15px] font-bold text-black shadow-lg sm:px-7 sm:py-4 sm:text-[17px]">
+                  ▶ Tap to join the session
+                </span>
+              </button>
+            ) : null}
+
+            {phase === 'live' && !failed && !stopped && soundPrompt ? (
+              <button
+                type="button"
+                onClick={() => void joinLive(true)}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-5 py-3 text-[15px] font-bold text-black shadow-lg sm:px-7 sm:py-4 sm:text-[17px]"
+              >
+                🔊 Tap to turn on the sound
+              </button>
+            ) : null}
+
+            {failed ? (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/90 p-6 text-center">
+                <p className="text-[16px] font-semibold leading-[1.5] text-white">
+                  The video could not load. Refresh this page.
+                </p>
+              </div>
+            ) : null}
+            {expanded && (
+              <div className="absolute bottom-4 right-4 flex gap-2">
+                <button type="button" className={control} disabled={phase !== 'live' || failed} onClick={toggleSound} aria-label={muted ? 'Turn on sound' : 'Mute sound'}>
+                  {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+                </button>
+                <button type="button" className={control} onClick={fullScreen} aria-label="Exit full screen">
+                  <Minimize size={19} />
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center justify-between gap-2 px-1 pb-1">
+            <div className="flex min-w-0 items-center gap-3">
+              <img src="/brand/vyom-portrait-380.webp" alt="" width={42} height={42}
+                className="h-10 w-10 rounded-full object-cover object-top ring-1 ring-white/20 sm:h-11 sm:w-11" />
+              <div className="min-w-0">
+                <p className="text-[14px] font-semibold sm:text-[15px]">Vyom Sharma</p>
+                <p className="text-xs text-slate-400">Host</p>
+              </div>
+            </div>
+            <div className="hidden items-center gap-2 text-[13px] font-medium tabular-nums text-slate-300 sm:flex">
+              {formatCountdown(elapsed * 1000)} <span className="text-slate-500">/</span> {formatCountdown(durationSec * 1000)}
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="button" className={control} onClick={toggleSound} disabled={phase !== 'live' || failed}
+                title={muted ? 'Turn on sound' : 'Mute sound'} aria-label={muted ? 'Turn on sound' : 'Mute sound'}>
+                {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+              </button>
+              <button type="button" className={control} onClick={fullScreen} title="Full screen" aria-label="Full screen">
+                <Maximize size={18} />
+              </button>
+              <button type="button" aria-expanded={chatOpen} aria-controls="workshop-chat"
+                aria-label={chatOpen ? 'Hide Q&A' : 'Show Q&A'} title={chatOpen ? 'Hide Q&A' : 'Show Q&A'}
+                className={`flex h-11 items-center justify-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${chatOpen ? 'bg-[#d6e6fb] text-[#183958] hover:bg-white' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                onClick={() => setChatOpen(open => !open)}>
+                <MessagesSquare size={18} aria-hidden /> <span className="hidden sm:inline">Q&A</span>
+              </button>
+            </div>
+          </div>
         </div>
-      ) : null}
+        <div className={`min-h-0 ${chatOpen ? 'h-[max(320px,calc(100dvh-56vw-192px))] lg:h-auto' : 'hidden'}`}>
+          <WorkshopChat elapsed={Math.floor(elapsed)} beforeStart={phase === 'before'} onClose={() => setChatOpen(false)} />
+        </div>
+      </div>
     </div>
   );
 }
