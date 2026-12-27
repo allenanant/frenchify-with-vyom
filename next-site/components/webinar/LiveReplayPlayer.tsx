@@ -3,9 +3,8 @@
 // The session clock keeps late arrivals and returning viewers at the same point.
 // Browsers can require a tap before playing sound.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Maximize, MessagesSquare, Minimize, Users, Volume2, VolumeX } from 'lucide-react';
-import WorkshopChat from './WorkshopChat';
-import { simulatedAudience } from './workshopExamples';
+import { BookOpen, Gift, Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
+import WorkshopFaq from './WorkshopFaq';
 
 type Props = {
   videoUrl: string;
@@ -58,11 +57,13 @@ export default function LiveReplayPlayer({
 
   const [phase, setPhase] = useState<Phase>(() => phaseFor(serverNowMs, startsAtMs, durationSec));
   const [clock, setClock] = useState(serverNowMs);
-  const [chatOpen, setChatOpen] = useState(true);
+  const [faqOpen, setFaqOpen] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const msToStart = startsAtMs - clock;
   const elapsed = Math.max(0, Math.min(durationSec, (clock - startsAtMs) / 1000));
-  const audience = simulatedAudience(elapsed, durationSec);
+  // The Boxing Day announcement applies only on December 27 in Montreal.
+  const showOffer = clock >= Date.parse('2026-12-27T00:00:00-05:00')
+    && clock < Date.parse('2026-12-28T00:00:00-05:00');
   const [muted, setMuted] = useState(false);
   const [soundPrompt, setSoundPrompt] = useState(false);
   const [stopped, setStopped] = useState(false);
@@ -199,23 +200,28 @@ export default function LiveReplayPlayer({
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-[#0c1524] px-3 pb-3 text-white sm:px-5 sm:pb-5 lg:px-6 lg:pb-6">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4 lg:py-5">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 sm:py-4 lg:py-5">
         <div className="flex items-center gap-2.5">
           <img src="/brand/icon-32.png" width={32} height={32} alt="" className="rounded-md" />
           <span className="font-display text-[19px] font-bold tracking-tight">Frenchify</span>
         </div>
-        <div className="order-last flex w-full items-center gap-3 sm:order-none sm:w-auto sm:flex-1 sm:border-l sm:border-white/15 sm:pl-5">
+        <div className="flex w-full items-center gap-3 sm:w-auto sm:flex-1 sm:border-l sm:border-white/15 sm:pl-5">
           <h1 className="text-[15px] font-semibold tracking-tight sm:text-[17px]">French for PR Masterclass</h1>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f4c769]/10 px-2.5 py-1 text-xs font-semibold text-[#ffda89]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#ffce65]" />Replay
           </span>
         </div>
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-300 sm:text-[13px]">
-          <Users size={17} aria-hidden />
-          <span className="font-bold tabular-nums text-white">{audience}</span> simulated attendees
-        </div>
+        {showOffer && (
+          <div className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#f5ce7b]/25 bg-[#f5ce7b]/10 px-2 py-2 text-[#ffe0a1] sm:w-auto sm:px-3">
+            <Gift size={19} className="shrink-0" aria-hidden />
+            <div className="text-center text-[12px] font-semibold leading-[1.35] lg:text-[13px]">
+              Boxing Day offers available today
+              <span className="text-[12px] font-medium text-white lg:text-[13px]"> · Huge discounts</span>
+            </div>
+          </div>
+        )}
       </header>
-      <div className={`grid flex-1 gap-4 lg:min-h-0 lg:gap-5 ${chatOpen ? 'lg:grid-cols-[minmax(0,1fr)_clamp(320px,26vw,400px)]' : 'grid-cols-1'}`}>
+      <div className={`grid flex-1 gap-4 lg:min-h-0 lg:gap-5 ${faqOpen ? 'lg:grid-cols-[minmax(0,1fr)_clamp(320px,26vw,400px)]' : 'grid-cols-1'}`}>
         <div className="flex min-h-0 min-w-0 flex-col gap-3 lg:gap-4">
           <div
             ref={boxRef}
@@ -333,17 +339,17 @@ export default function LiveReplayPlayer({
               <button type="button" className={control} onClick={fullScreen} title="Full screen" aria-label="Full screen">
                 <Maximize size={18} />
               </button>
-              <button type="button" aria-expanded={chatOpen} aria-controls="workshop-chat"
-                aria-label={chatOpen ? 'Hide Q&A' : 'Show Q&A'} title={chatOpen ? 'Hide Q&A' : 'Show Q&A'}
-                className={`flex h-11 items-center justify-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${chatOpen ? 'bg-[#d6e6fb] text-[#183958] hover:bg-white' : 'bg-white/10 text-white hover:bg-white/20'}`}
-                onClick={() => setChatOpen(open => !open)}>
-                <MessagesSquare size={18} aria-hidden /> <span className="hidden sm:inline">Q&A</span>
+              <button type="button" aria-expanded={faqOpen} aria-controls="workshop-faq"
+                aria-label={faqOpen ? 'Hide FAQs' : 'Show FAQs'} title={faqOpen ? 'Hide FAQs' : 'Show FAQs'}
+                className={`flex h-11 items-center justify-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${faqOpen ? 'bg-[#d6e6fb] text-[#183958] hover:bg-white' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                onClick={() => setFaqOpen(open => !open)}>
+                <BookOpen size={18} aria-hidden /> <span className="hidden sm:inline">FAQs</span>
               </button>
             </div>
           </div>
         </div>
-        <div className={`min-h-0 ${chatOpen ? 'h-[max(320px,calc(100dvh-56vw-192px))] lg:h-auto' : 'hidden'}`}>
-          <WorkshopChat elapsed={Math.floor(elapsed)} beforeStart={phase === 'before'} onClose={() => setChatOpen(false)} />
+        <div className={`min-h-0 ${faqOpen ? 'h-[max(320px,calc(100dvh-56vw-234px))] lg:h-auto' : 'hidden'}`}>
+          <WorkshopFaq onClose={() => setFaqOpen(false)} />
         </div>
       </div>
     </div>
