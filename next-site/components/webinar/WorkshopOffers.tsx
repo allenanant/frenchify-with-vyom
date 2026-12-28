@@ -11,13 +11,13 @@ const offers = [
     href: 'https://book.stripe.com/cNicN5gHZ3Rk6MSdmU5sA1B',
   },
   {
-    at: 51 * 60 + 10,
+    at: 52 * 60,
     title: 'A2 Intensive + Pronunciation pack',
     code: 'A1250',
     href: 'https://book.stripe.com/3cI6oHezR5Zs1syeqY5sA1D',
   },
   {
-    at: 51 * 60 + 15,
+    at: 53 * 60 + 15,
     title: 'A1A2 Pronunciation Combo Pack',
     code: 'Frenchify400',
     href: 'https://book.stripe.com/fZu00jajBcnQ9Z41Ec5sA1C',
