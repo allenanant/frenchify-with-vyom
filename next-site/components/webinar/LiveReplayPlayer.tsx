@@ -4,7 +4,8 @@
 // Browsers can require a tap before playing sound.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookOpen, Gift, Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
-import WorkshopFaq from './WorkshopFaq';
+import WorkshopPanel from './WorkshopPanel';
+import WorkshopAttendance from './WorkshopAttendance';
 
 type Props = {
   videoUrl: string;
@@ -57,7 +58,7 @@ export default function LiveReplayPlayer({
 
   const [phase, setPhase] = useState<Phase>(() => phaseFor(serverNowMs, startsAtMs, durationSec));
   const [clock, setClock] = useState(serverNowMs);
-  const [faqOpen, setFaqOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const msToStart = startsAtMs - clock;
   const elapsed = Math.max(0, Math.min(durationSec, (clock - startsAtMs) / 1000));
@@ -205,14 +206,12 @@ export default function LiveReplayPlayer({
           <img src="/brand/icon-32.png" width={32} height={32} alt="" className="rounded-md" />
           <span className="font-display text-[19px] font-bold tracking-tight">Frenchify</span>
         </div>
-        <div className="flex w-full items-center gap-3 sm:w-auto sm:flex-1 sm:border-l sm:border-white/15 sm:pl-5">
+        <div className="order-last flex w-full items-center gap-3 sm:order-none sm:w-auto sm:flex-1 sm:border-l sm:border-white/15 sm:pl-5">
           <h1 className="text-[15px] font-semibold tracking-tight sm:text-[17px]">French for PR Masterclass</h1>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f4c769]/10 px-2.5 py-1 text-xs font-semibold text-[#ffda89]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#ffce65]" />Replay
-          </span>
         </div>
+        {phase !== 'ended' && <WorkshopAttendance startsAtMs={startsAtMs} />}
         {showOffer && (
-          <div className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#f5ce7b]/25 bg-[#f5ce7b]/10 px-2 py-2 text-[#ffe0a1] sm:w-auto sm:px-3">
+          <div className="order-last flex w-full items-center justify-center gap-2 rounded-xl border border-[#f5ce7b]/25 bg-[#f5ce7b]/10 px-2 py-2 text-[#ffe0a1] sm:w-auto sm:px-3">
             <Gift size={19} className="shrink-0" aria-hidden />
             <div className="text-center text-[12px] font-semibold leading-[1.35] lg:text-[13px]">
               Boxing Day offers available today
@@ -221,7 +220,7 @@ export default function LiveReplayPlayer({
           </div>
         )}
       </header>
-      <div className={`grid flex-1 gap-4 lg:min-h-0 lg:gap-5 ${faqOpen ? 'lg:grid-cols-[minmax(0,1fr)_clamp(320px,26vw,400px)]' : 'grid-cols-1'}`}>
+      <div className={`grid flex-1 gap-4 lg:min-h-0 lg:gap-5 ${panelOpen ? 'lg:grid-cols-[minmax(0,1fr)_clamp(320px,26vw,400px)]' : 'grid-cols-1'}`}>
         <div className="flex min-h-0 min-w-0 flex-col gap-3 lg:gap-4">
           <div
             ref={boxRef}
@@ -339,17 +338,17 @@ export default function LiveReplayPlayer({
               <button type="button" className={control} onClick={fullScreen} title="Full screen" aria-label="Full screen">
                 <Maximize size={18} />
               </button>
-              <button type="button" aria-expanded={faqOpen} aria-controls="workshop-faq"
-                aria-label={faqOpen ? 'Hide FAQs' : 'Show FAQs'} title={faqOpen ? 'Hide FAQs' : 'Show FAQs'}
-                className={`flex h-11 items-center justify-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${faqOpen ? 'bg-[#d6e6fb] text-[#183958] hover:bg-white' : 'bg-white/10 text-white hover:bg-white/20'}`}
-                onClick={() => setFaqOpen(open => !open)}>
-                <BookOpen size={18} aria-hidden /> <span className="hidden sm:inline">FAQs</span>
+              <button type="button" aria-expanded={panelOpen} aria-controls="workshop-panel"
+                aria-label={panelOpen ? 'Hide workshop panel' : 'Show workshop panel'} title={panelOpen ? 'Hide workshop panel' : 'Show workshop panel'}
+                className={`flex h-11 items-center justify-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${panelOpen ? 'bg-[#d6e6fb] text-[#183958] hover:bg-white' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                onClick={() => setPanelOpen(open => !open)}>
+                <BookOpen size={18} aria-hidden /> <span className="hidden sm:inline">FAQs &amp; questions</span>
               </button>
             </div>
           </div>
         </div>
-        <div className={`min-h-0 ${faqOpen ? 'h-[max(320px,calc(100dvh-56vw-234px))] lg:h-auto' : 'hidden'}`}>
-          <WorkshopFaq onClose={() => setFaqOpen(false)} />
+        <div className={`min-h-0 ${panelOpen ? 'h-[max(320px,calc(100dvh-56vw-234px))] lg:h-auto' : 'hidden'}`}>
+          <WorkshopPanel elapsed={formatCountdown(elapsed * 1000)} onClose={() => setPanelOpen(false)} />
         </div>
       </div>
     </div>

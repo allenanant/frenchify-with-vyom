@@ -326,11 +326,13 @@ export function nextEncoreInstant(encore: EncoreSchedule, now: Date = new Date()
   return nextOccurrence(WEBINAR_TZ, encore.weekday, encore.hour, encore.minute, new Date(now.getTime() - SESSION_MS));
 }
 
-/** True for the recorded-workshop page on this site (/webinar-repeat/). */
+/** True for the recorded-workshop page on this site, including the previous URL. */
 export function isOwnRepeatPage(url: string): boolean {
   try {
     const u = new URL(url);
-    return /^(www\.)?frenchifywithvyom\.com$/.test(u.hostname) && u.pathname.replace(/\/+$/, '') === '/webinar-repeat';
+    const path = u.pathname.replace(/\/+$/, '');
+    return /^(www\.)?frenchifywithvyom\.com$/.test(u.hostname)
+      && (path === '/webinar-rerun' || path === '/webinar-repeat');
   } catch {
     return false;
   }

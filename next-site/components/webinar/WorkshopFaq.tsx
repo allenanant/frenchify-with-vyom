@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronDown, Search, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Search } from 'lucide-react';
 import { workshopFaqs } from './workshopFaqs';
 
 const categories = ['All', 'Learning', 'Programs', 'Exams'] as const;
 
-export default function WorkshopFaq({ onClose }: { onClose: () => void }) {
+export default function WorkshopFaq() {
   const [category, setCategory] = useState<(typeof categories)[number]>('All');
   const [query, setQuery] = useState('');
   const words = query.trim().toLowerCase().split(/\s+/);
@@ -17,19 +17,9 @@ export default function WorkshopFaq({ onClose }: { onClose: () => void }) {
   });
 
   return (
-    <aside id="workshop-faq" aria-label="Frenchify FAQs"
-      className="flex h-full min-h-0 flex-col overflow-hidden rounded-[20px] bg-white text-slate-900">
-      <div className="shrink-0 border-b border-slate-200 px-4 pb-3 pt-4 sm:px-5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2.5 text-[17px] font-bold tracking-tight">
-            <BookOpen size={21} className="text-[#214773]" aria-hidden /> Frenchify FAQs
-          </h2>
-          <button type="button" aria-label="Close FAQs" onClick={onClose}
-            className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
-            <X size={19} aria-hidden />
-          </button>
-        </div>
-        <label className="mt-3 flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-slate-500 focus-within:ring-2 focus-within:ring-blue-500">
+    <>
+      <div className="shrink-0 border-b border-slate-200 px-4 pb-3 pt-3 sm:px-5">
+        <label className="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-slate-500 focus-within:ring-2 focus-within:ring-blue-500">
           <Search size={17} aria-hidden />
           <input type="search" aria-label="Search FAQs" placeholder="Search FAQs"
             value={query} onChange={event => setQuery(event.target.value)}
@@ -71,6 +61,6 @@ export default function WorkshopFaq({ onClose }: { onClose: () => void }) {
           <p className="py-6 text-sm text-slate-600" role="status">No matches. Try another search or select All.</p>
         )}
       </div>
-    </aside>
+    </>
   );
 }
