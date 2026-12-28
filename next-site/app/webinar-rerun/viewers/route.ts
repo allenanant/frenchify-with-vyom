@@ -1,26 +1,11 @@
-import { neon, type NeonQueryFunction } from '@neondatabase/serverless';
+import { neon } from '@neondatabase/serverless';
+import { prepareAttendance } from '@/lib/webinar-attendance';
 import { NextResponse } from 'next/server';
 import { readSchedule, resolveEncore } from '@/lib/webinar';
 import replay from '@/content/webinar/replay.json';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-let ready: Promise<void> | undefined;
-
-function prepare(sql: NeonQueryFunction<false, false>) {
-  ready ??= sql`
-    CREATE TABLE IF NOT EXISTS webinar_viewers (
-      viewer_id uuid PRIMARY KEY,
-      session_start timestamptz NOT NULL,
-      seen_at timestamptz NOT NULL
-    )
-  `.then(() => undefined).catch(error => {
-    ready = undefined;
-    throw error;
-  });
-  return ready;
-}
 
 export async function POST(request: Request) {
   const site = request.headers.get('sec-fetch-site');
@@ -43,7 +28,7 @@ export async function POST(request: Request) {
   if (!url) return new Response(null, { status: 503 });
   try {
     const sql = neon(url);
-    await prepare(sql);
+    await prepareAttendance(sql);
     const [, , rows] = await sql.transaction([
       sql`DELETE FROM webinar_viewers WHERE seen_at < now() - interval '1 minute'`,
       sql`INSERT INTO webinar_viewers (viewer_id, session_start, seen_at)
@@ -53,7 +38,19 @@ export async function POST(request: Request) {
       sql`SELECT count(*)::int AS attendees FROM webinar_viewers
           WHERE session_start = ${session.startsAt} AND seen_at >= now() - interval '1 minute'`,
     ]);
-    return NextResponse.json({ attendees: rows[0].attendees }, { headers: { 'Cache-Control': 'no-store' } });
+    // A countdown visit is not a playback. Only count the first playing event
+    // for this browser and this session, including after a reconnect.
+    const counted = body.started === true && now.getTime() >= session.startsAtMs;
+    if (counted) {
+      await sql`
+        INSERT INTO webinar_playback_starts (session_start, viewer_id)
+        VALUES (${session.startsAt}, ${body.viewer})
+        ON CONFLICT (session_start, viewer_id) DO NOTHING
+      `;
+    }
+    return NextResponse.json({ attendees: rows[0].attendees, counted }, {
+      headers: { 'Cache-Control': 'no-store' },
+    });
   } catch {
     return new Response(null, { status: 503 });
   }

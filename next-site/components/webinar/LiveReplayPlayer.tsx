@@ -68,6 +68,7 @@ export default function LiveReplayPlayer({
   const [muted, setMuted] = useState(false);
   const [soundPrompt, setSoundPrompt] = useState(false);
   const [stopped, setStopped] = useState(false);
+  const [playbackStarted, setPlaybackStarted] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const now = useCallback(() => Date.now() + skewRef.current, []);
@@ -209,7 +210,7 @@ export default function LiveReplayPlayer({
         <div className="order-last flex w-full items-center gap-3 sm:order-none sm:w-auto sm:flex-1 sm:border-l sm:border-white/15 sm:pl-5">
           <h1 className="text-[15px] font-semibold tracking-tight sm:text-[17px]">French for PR Masterclass</h1>
         </div>
-        {phase !== 'ended' && <WorkshopAttendance startsAtMs={startsAtMs} />}
+        {phase !== 'ended' && <WorkshopAttendance startsAtMs={startsAtMs} playbackStarted={playbackStarted} />}
         {showOffer && (
           <div className="order-last flex w-full items-center justify-center gap-2 rounded-xl border border-[#f5ce7b]/25 bg-[#f5ce7b]/10 px-2 py-2 text-[#ffe0a1] sm:w-auto sm:px-3">
             <Gift size={19} className="shrink-0" aria-hidden />
@@ -246,6 +247,7 @@ export default function LiveReplayPlayer({
               disableRemotePlayback
               onPause={onPause}
               onPlaying={() => {
+                setPlaybackStarted(true);
                 setStopped(false);
                 setMuted(videoRef.current?.muted ?? false);
               }}

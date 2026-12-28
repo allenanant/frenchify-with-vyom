@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Users } from 'lucide-react';
 
 function viewerId(session: number) {
@@ -17,11 +17,16 @@ function viewerId(session: number) {
   return id;
 }
 
-export default function WorkshopAttendance({ startsAtMs }: { startsAtMs: number }) {
+export default function WorkshopAttendance({ startsAtMs, playbackStarted }: {
+  startsAtMs: number;
+  playbackStarted: boolean;
+}) {
+  const identity = useRef<string | null>(null);
   const [count, setCount] = useState<number | null>(null);
 
   useEffect(() => {
-    const viewer = viewerId(startsAtMs);
+    const viewer = identity.current ??= viewerId(startsAtMs);
+    let counted = false;
     let request: AbortController | undefined;
 
     async function refresh() {
@@ -34,12 +39,15 @@ export default function WorkshopAttendance({ startsAtMs }: { startsAtMs: number 
         const response = await fetch('/webinar-rerun/viewers/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ viewer }),
+          body: JSON.stringify({ viewer, started: playbackStarted && !counted }),
           signal: current.signal,
           cache: 'no-store',
         });
         const data = response.status === 200 ? await response.json() : null;
-        if (request === current) setCount(Number.isInteger(data?.attendees) ? data.attendees : null);
+        if (request === current) {
+          if (data?.counted) counted = true;
+          setCount(Number.isInteger(data?.attendees) ? data.attendees : null);
+        }
       } catch {
         if (request === current) setCount(null);
       } finally {
@@ -56,7 +64,7 @@ export default function WorkshopAttendance({ startsAtMs }: { startsAtMs: number 
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [startsAtMs]);
+  }, [startsAtMs, playbackStarted]);
 
   if (count === null) return null;
   return (
