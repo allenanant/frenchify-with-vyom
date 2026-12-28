@@ -1,13 +1,24 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { BookOpen, MessageSquareText, Trash2, X } from 'lucide-react';
+import { BookOpen, Gift, MessageSquareText, Trash2, X } from 'lucide-react';
 import WorkshopFaq from './WorkshopFaq';
+import WorkshopOffers from './WorkshopOffers';
 
 type Question = { id: number; text: string; time: string };
 
-export default function WorkshopPanel({ elapsed, onClose }: { elapsed: string; onClose: () => void }) {
-  const [showQuestions, setShowQuestions] = useState(false);
+export default function WorkshopPanel({ elapsed, offerCount, onClose }: {
+  elapsed: string;
+  offerCount: number;
+  onClose: () => void;
+}) {
+  const [active, setActive] = useState<'faqs' | 'questions' | 'offers'>('faqs');
+  const showQuestions = active === 'questions';
+
+  const offersAvailable = offerCount > 0;
+  useEffect(() => {
+    if (offersAvailable) setActive('offers');
+  }, [offersAvailable]);
   const [draft, setDraft] = useState('');
   const [questions, setQuestions] = useState<Question[]>([]);
   const nextId = useRef(0);
@@ -34,15 +45,21 @@ export default function WorkshopPanel({ elapsed, onClose }: { elapsed: string; o
     <aside id="workshop-panel" aria-label="Workshop resources"
       className="flex h-full min-h-0 flex-col overflow-hidden rounded-[20px] bg-white text-slate-900">
       <div className="flex shrink-0 items-center gap-1.5 border-b border-slate-200 px-3 py-3">
-        <div className="grid flex-1 grid-cols-2 gap-1" role="group" aria-label="Workshop resources">
-          <button type="button" aria-pressed={!showQuestions} onClick={() => setShowQuestions(false)}
-            className={`${tab} ${showQuestions ? inactive : selected}`}>
+        <div className={`grid flex-1 gap-1 ${offerCount ? 'grid-cols-3' : 'grid-cols-2'}`} role="group" aria-label="Workshop resources">
+          <button type="button" aria-pressed={active === 'faqs'} onClick={() => setActive('faqs')}
+            className={`${tab} ${active === 'faqs' ? selected : inactive}`}>
             <BookOpen size={17} aria-hidden /> FAQs
           </button>
-          <button type="button" aria-pressed={showQuestions} onClick={() => setShowQuestions(true)}
+          <button type="button" aria-pressed={showQuestions} onClick={() => setActive('questions')}
             className={`${tab} ${showQuestions ? selected : inactive}`}>
             <MessageSquareText size={17} aria-hidden /> Q&A
           </button>
+          {offerCount > 0 && (
+            <button type="button" aria-pressed={active === 'offers'} onClick={() => setActive('offers')}
+              className={`${tab} ${active === 'offers' ? selected : inactive}`}>
+              <Gift size={17} aria-hidden /> Offers
+            </button>
+          )}
         </div>
         <button type="button" aria-label="Close workshop panel" onClick={onClose}
           className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
@@ -50,7 +67,8 @@ export default function WorkshopPanel({ elapsed, onClose }: { elapsed: string; o
         </button>
       </div>
 
-      <div className={showQuestions ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}>
+      {active === 'offers' && <WorkshopOffers count={offerCount} />}
+      <div className={active === 'faqs' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
         <WorkshopFaq />
       </div>
 

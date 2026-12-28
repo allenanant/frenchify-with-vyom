@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookOpen, Gift, Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
 import WorkshopPanel from './WorkshopPanel';
+import { availableOfferCount } from './WorkshopOffers';
 import WorkshopAttendance from './WorkshopAttendance';
 
 type Props = {
@@ -59,6 +60,11 @@ export default function LiveReplayPlayer({
   const [phase, setPhase] = useState<Phase>(() => phaseFor(serverNowMs, startsAtMs, durationSec));
   const [clock, setClock] = useState(serverNowMs);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [offerCount, setOfferCount] = useState(0);
+  const offersAvailable = offerCount > 0;
+  useEffect(() => {
+    if (offersAvailable) setPanelOpen(true);
+  }, [offersAvailable]);
   const [expanded, setExpanded] = useState(false);
   const msToStart = startsAtMs - clock;
   const elapsed = Math.max(0, Math.min(durationSec, (clock - startsAtMs) / 1000));
@@ -245,6 +251,12 @@ export default function LiveReplayPlayer({
               controlsList="nodownload noremoteplayback noplaybackrate"
               disablePictureInPicture
               disableRemotePlayback
+              onTimeUpdate={event => {
+                if (showOffer && phase === 'live') {
+                  const count = availableOfferCount(event.currentTarget.currentTime);
+                  if (count > offerCount) setOfferCount(count);
+                }
+              }}
               onPause={onPause}
               onPlaying={() => {
                 setPlaybackStarted(true);
@@ -311,6 +323,12 @@ export default function LiveReplayPlayer({
             ) : null}
             {expanded && (
               <div className="absolute bottom-4 right-4 flex gap-2">
+                {offersAvailable && (
+                  <button type="button" onClick={fullScreen}
+                    className="flex h-11 items-center gap-2 rounded-full bg-[#ffda89] px-4 text-sm font-semibold text-[#183958]">
+                    <Gift size={17} aria-hidden /> View offers
+                  </button>
+                )}
                 <button type="button" className={control} disabled={phase !== 'live' || failed} onClick={toggleSound} aria-label={muted ? 'Turn on sound' : 'Mute sound'}>
                   {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
                 </button>
@@ -341,16 +359,18 @@ export default function LiveReplayPlayer({
                 <Maximize size={18} />
               </button>
               <button type="button" aria-expanded={panelOpen} aria-controls="workshop-panel"
-                aria-label={panelOpen ? 'Hide workshop panel' : 'Show workshop panel'} title={panelOpen ? 'Hide workshop panel' : 'Show workshop panel'}
+                aria-label={panelOpen ? 'Hide workshop panel' : 'Show workshop panel'}
+                title={panelOpen ? 'Hide workshop panel' : 'Show workshop panel'}
                 className={`flex h-11 items-center justify-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${panelOpen ? 'bg-[#d6e6fb] text-[#183958] hover:bg-white' : 'bg-white/10 text-white hover:bg-white/20'}`}
                 onClick={() => setPanelOpen(open => !open)}>
-                <BookOpen size={18} aria-hidden /> <span className="hidden sm:inline">FAQs &amp; questions</span>
+                {offersAvailable ? <Gift size={18} aria-hidden /> : <BookOpen size={18} aria-hidden />}
+                <span className="hidden sm:inline">{offersAvailable ? 'Workshop offers' : 'FAQs & questions'}</span>
               </button>
             </div>
           </div>
         </div>
         <div className={`min-h-0 ${panelOpen ? 'h-[max(320px,calc(100dvh-56vw-234px))] lg:h-auto' : 'hidden'}`}>
-          <WorkshopPanel elapsed={formatCountdown(elapsed * 1000)} onClose={() => setPanelOpen(false)} />
+          <WorkshopPanel elapsed={formatCountdown(elapsed * 1000)} offerCount={offerCount} onClose={() => setPanelOpen(false)} />
         </div>
       </div>
     </div>
